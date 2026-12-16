@@ -30,6 +30,7 @@ import { EventsPage, StoriesPage } from './globals/pages/ListingPages'
 import { MembershipPage } from './globals/pages/MembershipPage'
 import { SiteSettings } from './globals/SiteSettings'
 import { parseFrom } from './lib/email'
+import { activityLogPlugin } from './plugins/activityLog'
 
 const from = parseFrom(process.env.EMAIL_FROM)
 
@@ -59,7 +60,11 @@ export default buildConfig({
       // Who is signed in, at the foot of the sidebar
       afterNavLinks: ['/components/admin/NavFooter#NavFooter'],
       // The welcome banner: a greeting and each role's shortcuts
-      beforeDashboard: ['/components/admin/DashboardWelcome#DashboardWelcome'],
+      beforeDashboard: [
+        '/components/admin/DashboardWelcome#DashboardWelcome',
+        // Admins: the latest changes from the activity log
+        '/components/admin/RecentActivity#RecentActivity',
+      ],
     },
   },
   serverURL: process.env.NEXT_PUBLIC_SITE_URL,
@@ -141,5 +146,7 @@ export default buildConfig({
         access: { read: isEditor, create: isEditor, update: isEditor, delete: isAdmin },
       },
     }),
+    // Last, so it also covers the collections the plugins above add
+    activityLogPlugin(),
   ],
 })

@@ -349,3 +349,63 @@ html[data-theme='dark'] .payload-toast-container .payload-toast-item.toast-succe
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+// ── Dashboard: recent activity (admins) ───────────────────────────────────
+
+.elevate-activity {
+  margin-bottom: 24px;
+  padding: 20px 24px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 16px;
+  background: var(--theme-elevation-0);
+
+  .elevate-activity__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-bottom: 8px;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 16px;
+    padding: 10px 0;
+    border-top: 1px solid var(--theme-elevation-100);
+    font-size: 15px;
+
+    a {
+      color: var(--theme-elevation-900);
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+
+    span {
+      color: var(--theme-elevation-500);
+      font-size: 14px;
+    }
+  }
+}
+
+.elevate-activity__empty {
+  margin: 0;
+  color: var(--theme-elevation-500);
+}

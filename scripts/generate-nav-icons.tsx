@@ -36,6 +36,7 @@ const ICONS: Record<string, string> = {
   'nav-users': 'UserGearIcon',
   'nav-redirects': 'ArrowBendUpRightIcon',
   'nav-global-siteSettings': 'GearSixIcon',
+  'nav-activityLog': 'ClockCounterClockwiseIcon',
 }
 
 const rules = Object.entries(ICONS).map(([id, name]) => {

@@ -15,6 +15,8 @@ export default defineConfig({
   testDir: './tests/e2e',
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: !!process.env.CI,
+  /* Remove the activity log entries the tests cause */
+  globalTeardown: './tests/helpers/teardown.ts',
   /* Never let a stuck run use up the whole CI job */
   globalTimeout: process.env.CI ? 20 * 60_000 : undefined,
   /* Retry on CI only */

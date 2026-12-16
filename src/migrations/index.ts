@@ -12,6 +12,7 @@ import * as migration_20261210_215035_page_promo_banners from './20261210_215035
 import * as migration_20261212_095523_promo_banner_layout from './20261212_095523_promo_banner_layout';
 import * as migration_20261212_100859_home_hero_mode from './20261212_100859_home_hero_mode';
 import * as migration_20261216_093418_vercel_blob_storage from './20261216_093418_vercel_blob_storage';
+import * as migration_20261216_153344_activity_log from './20261216_153344_activity_log';
 
 export const migrations = [
   {
@@ -82,6 +83,11 @@ export const migrations = [
   {
     up: migration_20261216_093418_vercel_blob_storage.up,
     down: migration_20261216_093418_vercel_blob_storage.down,
-    name: '20261216_093418_vercel_blob_storage'
+    name: '20261216_093418_vercel_blob_storage',
+  },
+  {
+    up: migration_20261216_153344_activity_log.up,
+    down: migration_20261216_153344_activity_log.down,
+    name: '20261216_153344_activity_log'
   },
 ];

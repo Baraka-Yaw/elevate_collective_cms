@@ -71,6 +71,22 @@ test.describe('CMS dashboard', () => {
     await expect(page.locator('.elevate-welcome').getByRole('link', { name: /Applications|new application/ })).toBeVisible()
   })
 
+  test('admins see the activity log; editors cannot', async ({ browser }) => {
+    const admin = await signIn(browser, 'admin')
+    // Signing in is itself an entry, shown first in the dashboard's recent activity
+    const recent = admin.locator('.elevate-activity')
+    await expect(recent.getByRole('heading', { name: 'Recent activity' })).toBeVisible()
+    await expect(recent.locator('li').first()).toContainText('Signed in')
+    await expect(recent.locator('li').first()).toContainText(emailFor('admin'))
+    await admin.goto(`${BASE}/admin/collections/activityLog`)
+    await expect(admin.getByRole('heading', { name: 'Activity log' })).toBeVisible()
+    await expect(admin.getByRole('button', { name: /Create new/i })).toHaveCount(0)
+
+    const editor = await signIn(browser, 'editor')
+    await expect(editor.locator('.elevate-activity')).toHaveCount(0)
+    await expect(editor.locator('#nav-activityLog')).toHaveCount(0)
+  })
+
   test('the dashboard opens on the welcome banner', async ({ browser }) => {
     const page = await signIn(browser, 'admin')
     await page.setViewportSize({ width: 1440, height: 900 })

@@ -81,6 +81,7 @@ export interface Config {
     exports: Export;
     imports: Import;
     redirects: Redirect;
+    activityLog: ActivityLog;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -103,6 +104,7 @@ export interface Config {
     exports: ExportsSelect<false> | ExportsSelect<true>;
     imports: ImportsSelect<false> | ImportsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
+    activityLog: ActivityLogSelect<false> | ActivityLogSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -707,6 +709,29 @@ export interface Redirect {
   createdAt: string;
 }
 /**
+ * Every change in the CMS: who did it, when, and which fields changed. Entries are permanent and cannot be edited.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activityLog".
+ */
+export interface ActivityLog {
+  id: number;
+  summary: string;
+  action: 'created' | 'updated' | 'published' | 'unpublished' | 'deleted' | 'signed-in' | 'signed-out';
+  section?: string | null;
+  item?: string | null;
+  itemId?: string | null;
+  changedFields?: string[] | null;
+  /**
+   * The person’s email, or Website for public forms.
+   */
+  actor?: string | null;
+  userId?: number | null;
+  sectionSlug?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -869,6 +894,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'redirects';
         value: number | Redirect;
+      } | null)
+    | ({
+        relationTo: 'activityLog';
+        value: number | ActivityLog;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1282,6 +1311,23 @@ export interface RedirectsSelect<T extends boolean = true> {
         url?: T;
       };
   type?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activityLog_select".
+ */
+export interface ActivityLogSelect<T extends boolean = true> {
+  summary?: T;
+  action?: T;
+  section?: T;
+  item?: T;
+  itemId?: T;
+  changedFields?: T;
+  actor?: T;
+  userId?: T;
+  sectionSlug?: T;
   updatedAt?: T;
   createdAt?: T;
 }
