@@ -2,6 +2,7 @@ import { postgresAdapter } from '@payloadcms/db-postgres'
 import { resendAdapter } from '@payloadcms/email-resend'
 import { importExportPlugin } from '@payloadcms/plugin-import-export'
 import { redirectsPlugin } from '@payloadcms/plugin-redirects'
+import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
 import { buildConfig } from 'payload'
@@ -110,6 +111,17 @@ export default buildConfig({
   graphQL: { disablePlaygroundInProduction: true },
   sharp,
   plugins: [
+    // Uploads on Vercel go to Vercel Blob (BLOB_READ_WRITE_TOKEN, set by Vercel). Without
+    // the token (local development) they stay in /media. The browser uploads straight to
+    // Blob, past Vercel's 4.5 MB request limit, so hero videos fit. The plugin's fields
+    // are always in the schema, so local and live databases match.
+    vercelBlobStorage({
+      enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+      token: process.env.BLOB_READ_WRITE_TOKEN,
+      collections: { media: true },
+      clientUploads: true,
+      alwaysInsertFields: true,
+    }),
     // CSV export of applications for reviewers (spec s8). Exports hold personal data,
     // so only reviewers and admins can create or read them.
     importExportPlugin({

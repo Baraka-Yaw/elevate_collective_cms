@@ -44,6 +44,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // One 404 page for URLs that match no route, across both root layouts (site, admin)
   experimental: { globalNotFound: true },
+  // The share-image route reads its fonts from disk: bundle them with it on Vercel
+  outputFileTracingIncludes: {
+    '/api/og': ['./src/assets/fonts/**/*'],
+  },
   images: {
     formats: ['image/avif', 'image/webp'],
     localPatterns: [
