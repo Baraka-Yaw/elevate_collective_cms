@@ -27,7 +27,7 @@
     "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types"
   },
   "dependencies": {
-    "@hookform/resolvers": "7.0.12",
+    "@hookform/resolvers": "7.0.15",
     "@payloadcms/db-postgres": "3.94.2",
     "@payloadcms/email-resend": "3.94.2",
     "@payloadcms/next": "3.94.2",
