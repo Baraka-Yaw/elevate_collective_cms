@@ -52,3 +52,5 @@ node_modules/
 
 # Lighthouse reports (pnpm lighthouse)
 /lighthouse-reports
+.env*
+!.env.example
