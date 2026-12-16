@@ -1,0 +1,351 @@
+@use './nav-icons';
+
+// Elevate Collective CMS theme (spec s4 colours, Outfit type).
+// Payload builds its light and dark themes from the --color-base and
+// --color-success scales, so re-mapping those re-skins the whole admin.
+
+:root {
+  --elevate-plum: #4a0e3a;
+  --elevate-mulberry: #6f1f4b;
+  --elevate-gold: #d4a85c;
+  --elevate-gold-light: #e9c98a;
+  --elevate-paper: #fbf7f2;
+  --elevate-espresso: #2e1a20;
+
+  // Neutrals: paper → espresso, warm instead of grey
+  --color-base-0: #fffdfa;
+  --color-base-50: #fbf7f2;
+  --color-base-100: #f3ece4;
+  --color-base-150: #e9e0d5;
+  --color-base-200: #ddd2c6;
+  --color-base-250: #d0c3b6;
+  --color-base-300: #c1b2a5;
+  --color-base-350: #b2a194;
+  --color-base-400: #a08e82;
+  --color-base-450: #8f7c71;
+  --color-base-500: #7e6b61;
+  --color-base-550: #6e5b52;
+  --color-base-600: #5e4c45;
+  --color-base-650: #4f3f39;
+  --color-base-700: #42332f;
+  --color-base-750: #382a27;
+  --color-base-800: #2e1a20;
+  --color-base-850: #26161b;
+  --color-base-900: #1e1116;
+  --color-base-950: #160c10;
+  --color-base-1000: #0e070a;
+
+  // "Success" (published, saved) in plum and mulberry
+  --color-success-50: #f8eff4;
+  --color-success-100: #f1dfe8;
+  --color-success-150: #e7cbd9;
+  --color-success-200: #dbb2c6;
+  --color-success-250: #cd96b1;
+  --color-success-300: #bb789a;
+  --color-success-350: #a96a8a;
+  --color-success-400: #95527a;
+  --color-success-450: #823f69;
+  --color-success-500: #6f1f4b;
+  --color-success-550: #631a43;
+  --color-success-600: #57163c;
+  --color-success-650: #4a0e3a;
+  --color-success-700: #410c33;
+  --color-success-750: #370a2b;
+  --color-success-800: #2d0823;
+  --color-success-850: #24061c;
+  --color-success-900: #1a0414;
+  --color-success-950: #12030e;
+
+  --font-body: var(--font-outfit), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --style-radius-s: 6px;
+  --style-radius-m: 10px;
+  --style-radius-l: 16px;
+  --accessibility-outline: 2px solid var(--elevate-gold);
+  --accessibility-outline-offset: 3px;
+}
+
+// The main action: plum on light, gold on dark
+.btn--style-primary {
+  --bg-color: var(--elevate-plum);
+  --hover-bg: var(--elevate-mulberry);
+  --color: var(--elevate-paper);
+  --hover-color: var(--elevate-paper);
+  border-radius: 999px;
+}
+
+html[data-theme='dark'] .btn--style-primary {
+  --bg-color: var(--elevate-gold);
+  --hover-bg: var(--elevate-gold-light);
+  --color: var(--elevate-espresso);
+  --hover-color: var(--elevate-espresso);
+}
+
+.btn--style-secondary,
+.btn--style-pill {
+  border-radius: 999px;
+}
+
+// Dashboard cards lift on hover
+.card {
+  border-radius: var(--style-radius-l);
+  transition:
+    border-color 0.2s,
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+
+.card--has-onclick:hover {
+  border-color: var(--elevate-gold);
+  box-shadow: 0 8px 24px rgb(46 26 32 / 0.08);
+  transform: translateY(-1px);
+}
+
+// Login and first-user screens: the plum ambient field with a paper card
+.template-minimal {
+  background:
+    radial-gradient(60vmax 60vmax at 10% 0%, rgb(111 31 75 / 0.9), transparent 60%),
+    radial-gradient(50vmax 50vmax at 100% 100%, rgb(169 106 138 / 0.45), transparent 60%),
+    radial-gradient(30vmax 30vmax at 80% 20%, rgb(212 168 92 / 0.12), transparent 70%),
+    var(--elevate-plum);
+}
+
+.template-minimal__wrap {
+  padding: 40px;
+  border-radius: 28px;
+  border-top: 3px solid var(--elevate-gold);
+  background: var(--theme-elevation-0);
+  box-shadow: 0 24px 64px rgb(14 7 10 / 0.35);
+}
+
+html[data-theme='dark'] .template-minimal__wrap {
+  background: var(--theme-elevation-50);
+}
+
+// ── Dashboard: welcome banner ──────────────────────────────────────────────
+
+.elevate-welcome {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+  padding: 2rem;
+  border-radius: 20px;
+  background:
+    radial-gradient(40rem 20rem at 0% 0%, rgb(111 31 75 / 0.9), transparent 70%),
+    radial-gradient(30rem 20rem at 100% 100%, rgb(212 168 92 / 0.18), transparent 70%),
+    var(--elevate-plum);
+  color: var(--elevate-paper);
+
+  h1 {
+    margin: 0.25rem 0 0.5rem;
+    color: var(--elevate-paper);
+    font-weight: 300;
+    font-size: 2rem;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    margin: 0;
+    color: #d7b6b7;
+  }
+}
+
+.elevate-welcome__eyebrow {
+  color: var(--elevate-gold) !important;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.elevate-welcome__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+
+  a,
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    font: inherit;
+    cursor: pointer;
+    padding: 0 1.25rem;
+    border: 1px solid rgb(255 255 255 / 0.22);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.1);
+    color: var(--elevate-paper);
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 0.2s;
+
+    &:hover {
+      background: rgb(255 255 255 / 0.18);
+    }
+  }
+
+  .elevate-welcome__primary {
+    border-color: transparent;
+    background: var(--elevate-gold);
+    color: var(--elevate-espresso);
+
+    &:hover {
+      background: var(--elevate-gold-light);
+    }
+  }
+}
+
+// ── Toasts: successful saves are green; errors and warnings keep their colours ──
+
+.payload-toast-container .payload-toast-item.toast-success {
+  --elevate-toast-green: #1f6f43; // --color-success on the site
+  border-color: #9cc9ab;
+  background-color: #e8f3ec;
+  color: #14532d;
+
+  .toast-icon,
+  .payload-toast-close-button {
+    color: var(--elevate-toast-green);
+  }
+
+  .payload-toast-close-button:hover {
+    color: #14532d;
+  }
+}
+
+html[data-theme='dark'] .payload-toast-container .payload-toast-item.toast-success {
+  border-color: #2f6b46;
+  background-color: #12301f;
+  color: #cdebd8;
+
+  .toast-icon,
+  .payload-toast-close-button {
+    color: #7fc89a;
+  }
+}
+
+// ── Sidebar ─────────────────────────────────────────────────────────────────
+// A calm, roomy list: the site's name and your role on top, a line icon per link,
+// small spaced-capital group headings, the current page on a light box with a dark
+// bar, and who is signed in at the foot. (px, not rem: the admin's root is 13px.)
+
+.nav .nav__wrap {
+  padding-top: 0;
+}
+
+.elevate-nav-header {
+  // Full sidebar width, across its 20px side padding
+  align-self: stretch;
+  width: calc(100% + 40px);
+  margin: 0 -20px 16px;
+  padding: 20px 24px 18px;
+  border-bottom: 1px solid var(--theme-elevation-100);
+
+  .elevate-nav-header__name {
+    margin: 0;
+    color: var(--theme-elevation-1000);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 24px;
+  }
+
+  .elevate-nav-header__role {
+    margin: 2px 0 0;
+    color: var(--theme-elevation-500);
+    font-size: 14px;
+    line-height: 20px;
+  }
+}
+
+.elevate-nav-dashboard {
+  margin-bottom: 12px;
+}
+
+// Links: icon + label in a rounded row
+.nav .nav__link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 40px;
+  margin: 2px 0;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--theme-elevation-800);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 22px;
+  text-decoration: none;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+
+  &::before {
+    content: '';
+    flex: none;
+    width: 20px;
+    height: 20px;
+    background: currentColor;
+    -webkit-mask: var(--nav-icon) center / contain no-repeat;
+    mask: var(--nav-icon) center / contain no-repeat;
+  }
+
+  &:hover {
+    background: var(--theme-elevation-50);
+    text-decoration: none;
+  }
+}
+
+// The current page: a light box with a fine border, and a dark bar on its left
+.nav .nav__link:has(.nav__link-indicator) {
+  border-color: var(--theme-elevation-150);
+  background: var(--theme-elevation-50);
+  color: var(--theme-elevation-1000);
+  font-weight: 600;
+}
+
+.nav .nav__link-indicator {
+  inset-inline-start: -12px;
+  top: 50%;
+  width: 4px;
+  height: 28px;
+  border-radius: 4px;
+  background: var(--theme-elevation-1000);
+  transform: translateY(-50%);
+}
+
+// Group headings: small, spaced capitals with the arrow on the right
+.nav .nav-group {
+  margin-top: 18px;
+}
+
+.nav .nav-group__toggle {
+  align-items: center;
+  margin-bottom: 6px;
+  padding: 0 12px;
+  color: var(--theme-elevation-500);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  line-height: 20px;
+  text-transform: uppercase;
+
+  svg {
+    margin-top: 0;
+  }
+}
+
+// Who is signed in
+.elevate-nav-footer {
+  align-self: stretch;
+  width: calc(100% + 40px);
+  overflow: hidden;
+  margin: 24px -20px 0;
+  padding: 16px 24px;
+  border-top: 1px solid var(--theme-elevation-100);
+  color: var(--theme-elevation-600);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

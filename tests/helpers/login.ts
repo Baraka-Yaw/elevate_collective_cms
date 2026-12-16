@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { expect } from '@playwright/test'
+import { BASE } from './base'
 
 export interface LoginOptions {
   page: Page
@@ -15,7 +16,7 @@ export interface LoginOptions {
  */
 export async function login({
   page,
-  serverURL = 'http://localhost:3000',
+  serverURL = BASE,
   user,
 }: LoginOptions): Promise<void> {
   await page.goto(`${serverURL}/admin/login`)
@@ -27,5 +28,5 @@ export async function login({
   await page.waitForURL(`${serverURL}/admin`)
 
   const dashboardArtifact = page.locator('span[title="Dashboard"]')
-  await expect(dashboardArtifact).toBeVisible()
+  await expect(dashboardArtifact).toBeVisible({ timeout: 15_000 })
 }

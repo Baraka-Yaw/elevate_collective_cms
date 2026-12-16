@@ -67,35 +67,88 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    users: User;
+    events: Event;
+    stories: Story;
+    people: Person;
+    testimonials: Testimonial;
+    faqs: Faq;
+    legalPages: LegalPage;
     media: Media;
+    applications: Application;
+    eventInterest: EventInterest;
+    contactMessages: ContactMessage;
+    users: User;
+    exports: Export;
+    imports: Import;
+    redirects: Redirect;
     'payload-kv': PayloadKv;
+    'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
   collectionsJoins: {};
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
+    events: EventsSelect<false> | EventsSelect<true>;
+    stories: StoriesSelect<false> | StoriesSelect<true>;
+    people: PeopleSelect<false> | PeopleSelect<true>;
+    testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
+    faqs: FaqsSelect<false> | FaqsSelect<true>;
+    legalPages: LegalPagesSelect<false> | LegalPagesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    applications: ApplicationsSelect<false> | ApplicationsSelect<true>;
+    eventInterest: EventInterestSelect<false> | EventInterestSelect<true>;
+    contactMessages: ContactMessagesSelect<false> | ContactMessagesSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
+    exports: ExportsSelect<false> | ExportsSelect<true>;
+    imports: ImportsSelect<false> | ImportsSelect<true>;
+    redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
+    'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
   };
   db: {
-    defaultIDType: string;
+    defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    homePage: HomePage;
+    aboutPage: AboutPage;
+    membershipPage: MembershipPage;
+    experiencesPage: ExperiencesPage;
+    communityPage: CommunityPage;
+    eventsPage: EventsPage;
+    storiesPage: StoriesPage;
+    navigation: Navigation;
+    siteSettings: SiteSetting;
+  };
+  globalsSelect: {
+    homePage: HomePageSelect<false> | HomePageSelect<true>;
+    aboutPage: AboutPageSelect<false> | AboutPageSelect<true>;
+    membershipPage: MembershipPageSelect<false> | MembershipPageSelect<true>;
+    experiencesPage: ExperiencesPageSelect<false> | ExperiencesPageSelect<true>;
+    communityPage: CommunityPageSelect<false> | CommunityPageSelect<true>;
+    eventsPage: EventsPageSelect<false> | EventsPageSelect<true>;
+    storiesPage: StoriesPageSelect<false> | StoriesPageSelect<true>;
+    navigation: NavigationSelect<false> | NavigationSelect<true>;
+    siteSettings: SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
   };
   user: User;
   jobs: {
-    tasks: unknown;
+    tasks: {
+      createCollectionExport: TaskCreateCollectionExport;
+      createCollectionImport: TaskCreateCollectionImport;
+      inline: {
+        input: unknown;
+        output: unknown;
+      };
+    };
     workflows: unknown;
   };
 }
@@ -119,10 +172,392 @@ export interface UserAuthOperations {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events".
+ */
+export interface Event {
+  id: number;
+  title: string;
+  /**
+   * Leave empty to generate it. Lowercase words joined by hyphens.
+   */
+  slug?: string | null;
+  format: 'conversation' | 'collaboration' | 'signature-event' | 'living-room-special';
+  /**
+   * All times are Ghana time.
+   */
+  timezone?: string | null;
+  startDateTime: string;
+  /**
+   * The event moves from Upcoming to Past after this time.
+   */
+  endDateTime: string;
+  venueName: string;
+  city: string;
+  address?: string | null;
+  /**
+   * Used for "Get directions". No map is embedded.
+   */
+  mapsUrl?: string | null;
+  /**
+   * 16:9 landscape photo of a real Elevate gathering.
+   */
+  coverImage: number | Media;
+  /**
+   * One or two sentences for cards and search results.
+   */
+  excerpt: string;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  speakers?: (number | Person)[] | null;
+  agenda?:
+    | {
+        time: string;
+        item: string;
+        id?: string | null;
+      }[]
+    | null;
+  rsvpMode: 'interest' | 'external' | 'closed';
+  externalRsvpUrl?: string | null;
+  capacity?: number | null;
+  membersOnly?: boolean | null;
+  gallery?:
+    | {
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional. Leave empty to use the title, excerpt and cover image.
+   */
+  seo?: {
+    /**
+     * Shown as "Title — Elevate Collective".
+     */
+    title?: string | null;
+    /**
+     * Aim for 150–160 characters.
+     */
+    description?: string | null;
+    /**
+     * Social sharing image, 1200 × 630. Generated automatically if empty.
+     */
+    image?: (number | null) | Media;
+  };
+  /**
+   * Gets the gold edge on listings.
+   */
+  featured?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Replacing a file here changes that photo on every page that uses it. To change one page only, open that page and choose "Create New" on its photo field.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  /**
+   * Describe what the photo shows for people who cannot see it. Required (spec s4).
+   */
+  alt: string;
+  caption?: string | null;
+  /**
+   * Photographer, shown where captions are displayed.
+   */
+  credit?: string | null;
+  blurDataURL?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    w400?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    w800?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    w1200?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    w1600?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    w2400?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
+ * Team, speakers, members and authors. One record per person.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "people".
+ */
+export interface Person {
+  id: number;
+  name: string;
+  role?: string | null;
+  /**
+   * Portrait, 4:5 crop.
+   */
+  photo?: (number | null) | Media;
+  bio?: string | null;
+  linkedinUrl?: string | null;
+  type: 'team' | 'speaker' | 'member' | 'author';
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stories".
+ */
+export interface Story {
+  id: number;
+  title: string;
+  /**
+   * Leave empty to generate it. Lowercase words joined by hyphens.
+   */
+  slug?: string | null;
+  /**
+   * One sentence under the title.
+   */
+  standfirst: string;
+  /**
+   * 16:10 landscape photo.
+   */
+  coverImage: number | Media;
+  body: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  /**
+   * Leave empty to show the latest 3 from the same category.
+   */
+  relatedStories?: (number | Story)[] | null;
+  /**
+   * Optional. Leave empty to use the title, excerpt and cover image.
+   */
+  seo?: {
+    /**
+     * Shown as "Title — Elevate Collective".
+     */
+    title?: string | null;
+    /**
+     * Aim for 150–160 characters.
+     */
+    description?: string | null;
+    /**
+     * Social sharing image, 1200 × 630. Generated automatically if empty.
+     */
+    image?: (number | null) | Media;
+  };
+  category: 'member-stories' | 'conversations' | 'insights' | 'community-news';
+  author?: (number | null) | Person;
+  publishedAt: string;
+  /**
+   * Takes the large slot on Home and Stories.
+   */
+  featured?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Real member quotes only, with written permission and a real photo. The blocks stay hidden until 3 are published.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testimonials".
+ */
+export interface Testimonial {
+  id: number;
+  quote: string;
+  name: string;
+  role: string;
+  city?: string | null;
+  photo: number | Media;
+  showOn: ('home' | 'membership')[];
+  permissionConfirmed: boolean;
+  published?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faqs".
+ */
+export interface Faq {
+  id: number;
+  question: string;
+  answer: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  category: 'membership' | 'events' | 'community' | 'privacy';
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "legalPages".
+ */
+export interface LegalPage {
+  id: number;
+  title: string;
+  /**
+   * Which page this is. Each can exist once.
+   */
+  slug: 'code-of-conduct' | 'privacy' | 'terms';
+  lastUpdated: string;
+  /**
+   * Use Heading 2 for each section: they become the contents list.
+   */
+  body: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "applications".
+ */
+export interface Application {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  city: string;
+  ageRange: '18–24' | '25–34' | '35–44' | '45+';
+  occupation: string;
+  organisation?: string | null;
+  /**
+   * Chosen from the list in Site settings.
+   */
+  industry: string;
+  profileUrl?: string | null;
+  heardFrom: 'instagram' | 'tiktok' | 'linkedin' | 'whatsapp' | 'member' | 'event' | 'other';
+  referredBy?: string | null;
+  hopeToGain: string;
+  canContribute: string;
+  interests: ('conversations' | 'collaborations' | 'opportunities' | 'events' | 'learning')[];
+  agreedToCodeOfConduct: boolean;
+  consentToDataProcessing: boolean;
+  subscribeToNewsletter?: boolean | null;
+  utmSource?: string | null;
+  utmMedium?: string | null;
+  utmCampaign?: string | null;
+  status: 'new' | 'in-review' | 'accepted' | 'waitlisted' | 'declined';
+  reviewer?: (number | null) | User;
+  /**
+   * Only reviewers and admins see this.
+   */
+  internalNotes?: string | null;
+  statusHistory?:
+    | {
+        status?: ('new' | 'in-review' | 'accepted' | 'waitlisted' | 'declined') | null;
+        changedBy?: (number | null) | User;
+        changedAt?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
-  id: string;
+  id: number;
+  name?: string | null;
+  role: 'admin' | 'editor' | 'reviewer';
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -145,11 +580,57 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
+ * via the `definition` "eventInterest".
  */
-export interface Media {
-  id: string;
-  alt: string;
+export interface EventInterest {
+  id: number;
+  event: number | Event;
+  name: string;
+  email: string;
+  phone: string;
+  isMember?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contactMessages".
+ */
+export interface ContactMessage {
+  id: number;
+  name: string;
+  email: string;
+  enquiryType: 'general' | 'partnership' | 'press' | 'speaking';
+  message: string;
+  status: 'new' | 'replied' | 'archived';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "exports".
+ */
+export interface Export {
+  id: number;
+  name?: string | null;
+  format: 'csv' | 'json';
+  limit?: number | null;
+  page?: number | null;
+  sort?: string | null;
+  sortOrder?: ('asc' | 'desc') | null;
+  drafts?: ('yes' | 'no') | null;
+  selectionToUse?: ('currentSelection' | 'currentFilters' | 'all') | null;
+  fields?: string[] | null;
+  collectionSlug: string;
+  where?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -164,10 +645,71 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "imports".
+ */
+export interface Import {
+  id: number;
+  collectionSlug: string;
+  importMode?: ('create' | 'update' | 'upsert') | null;
+  matchField?: string | null;
+  status?: ('pending' | 'completed' | 'partial' | 'failed') | null;
+  summary?: {
+    imported?: number | null;
+    updated?: number | null;
+    total?: number | null;
+    issues?: number | null;
+    issueDetails?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects".
+ */
+export interface Redirect {
+  id: number;
+  from: string;
+  to?: {
+    type?: ('reference' | 'custom') | null;
+    reference?:
+      | ({
+          relationTo: 'events';
+          value: number | Event;
+        } | null)
+      | ({
+          relationTo: 'stories';
+          value: number | Story;
+        } | null);
+    url?: string | null;
+  };
+  type: '301' | '302';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
-  id: string;
+  id: number;
   key: string;
   data:
     | {
@@ -181,23 +723,155 @@ export interface PayloadKv {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs".
+ */
+export interface PayloadJob {
+  id: number;
+  /**
+   * Input data provided to the job
+   */
+  input?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  taskStatus?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  completedAt?: string | null;
+  totalTried?: number | null;
+  /**
+   * If hasError is true this job will not be retried
+   */
+  hasError?: boolean | null;
+  /**
+   * If hasError is true, this is the error that caused it
+   */
+  error?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Task execution log
+   */
+  log?:
+    | {
+        executedAt: string;
+        completedAt: string;
+        taskSlug: 'inline' | 'createCollectionExport' | 'createCollectionImport';
+        taskID: string;
+        input?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        output?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        state: 'failed' | 'succeeded';
+        error?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  taskSlug?: ('inline' | 'createCollectionExport' | 'createCollectionImport') | null;
+  queue?: string | null;
+  waitUntil?: string | null;
+  processing?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
-  id: string;
+  id: number;
   document?:
     | ({
-        relationTo: 'users';
-        value: string | User;
+        relationTo: 'events';
+        value: number | Event;
+      } | null)
+    | ({
+        relationTo: 'stories';
+        value: number | Story;
+      } | null)
+    | ({
+        relationTo: 'people';
+        value: number | Person;
+      } | null)
+    | ({
+        relationTo: 'testimonials';
+        value: number | Testimonial;
+      } | null)
+    | ({
+        relationTo: 'faqs';
+        value: number | Faq;
+      } | null)
+    | ({
+        relationTo: 'legalPages';
+        value: number | LegalPage;
       } | null)
     | ({
         relationTo: 'media';
-        value: string | Media;
+        value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'applications';
+        value: number | Application;
+      } | null)
+    | ({
+        relationTo: 'eventInterest';
+        value: number | EventInterest;
+      } | null)
+    | ({
+        relationTo: 'contactMessages';
+        value: number | ContactMessage;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: number | User;
+      } | null)
+    | ({
+        relationTo: 'redirects';
+        value: number | Redirect;
       } | null);
   globalSlug?: string | null;
   user: {
     relationTo: 'users';
-    value: string | User;
+    value: number | User;
   };
   updatedAt: string;
   createdAt: string;
@@ -207,10 +881,10 @@ export interface PayloadLockedDocument {
  * via the `definition` "payload-preferences".
  */
 export interface PayloadPreference {
-  id: string;
+  id: number;
   user: {
     relationTo: 'users';
-    value: string | User;
+    value: number | User;
   };
   key?: string | null;
   value?:
@@ -230,7 +904,7 @@ export interface PayloadPreference {
  * via the `definition` "payload-migrations".
  */
 export interface PayloadMigration {
-  id: string;
+  id: number;
   name?: string | null;
   batch?: number | null;
   updatedAt: string;
@@ -238,9 +912,282 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events_select".
+ */
+export interface EventsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  format?: T;
+  timezone?: T;
+  startDateTime?: T;
+  endDateTime?: T;
+  venueName?: T;
+  city?: T;
+  address?: T;
+  mapsUrl?: T;
+  coverImage?: T;
+  excerpt?: T;
+  body?: T;
+  speakers?: T;
+  agenda?:
+    | T
+    | {
+        time?: T;
+        item?: T;
+        id?: T;
+      };
+  rsvpMode?: T;
+  externalRsvpUrl?: T;
+  capacity?: T;
+  membersOnly?: T;
+  gallery?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  featured?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stories_select".
+ */
+export interface StoriesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  standfirst?: T;
+  coverImage?: T;
+  body?: T;
+  relatedStories?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  category?: T;
+  author?: T;
+  publishedAt?: T;
+  featured?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "people_select".
+ */
+export interface PeopleSelect<T extends boolean = true> {
+  name?: T;
+  role?: T;
+  photo?: T;
+  bio?: T;
+  linkedinUrl?: T;
+  type?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testimonials_select".
+ */
+export interface TestimonialsSelect<T extends boolean = true> {
+  quote?: T;
+  name?: T;
+  role?: T;
+  city?: T;
+  photo?: T;
+  showOn?: T;
+  permissionConfirmed?: T;
+  published?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faqs_select".
+ */
+export interface FaqsSelect<T extends boolean = true> {
+  question?: T;
+  answer?: T;
+  category?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "legalPages_select".
+ */
+export interface LegalPagesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  lastUpdated?: T;
+  body?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media_select".
+ */
+export interface MediaSelect<T extends boolean = true> {
+  alt?: T;
+  caption?: T;
+  credit?: T;
+  blurDataURL?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+  sizes?:
+    | T
+    | {
+        w400?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        w800?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        w1200?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        w1600?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        w2400?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "applications_select".
+ */
+export interface ApplicationsSelect<T extends boolean = true> {
+  firstName?: T;
+  lastName?: T;
+  email?: T;
+  phone?: T;
+  city?: T;
+  ageRange?: T;
+  occupation?: T;
+  organisation?: T;
+  industry?: T;
+  profileUrl?: T;
+  heardFrom?: T;
+  referredBy?: T;
+  hopeToGain?: T;
+  canContribute?: T;
+  interests?: T;
+  agreedToCodeOfConduct?: T;
+  consentToDataProcessing?: T;
+  subscribeToNewsletter?: T;
+  utmSource?: T;
+  utmMedium?: T;
+  utmCampaign?: T;
+  status?: T;
+  reviewer?: T;
+  internalNotes?: T;
+  statusHistory?:
+    | T
+    | {
+        status?: T;
+        changedBy?: T;
+        changedAt?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "eventInterest_select".
+ */
+export interface EventInterestSelect<T extends boolean = true> {
+  event?: T;
+  name?: T;
+  email?: T;
+  phone?: T;
+  isMember?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contactMessages_select".
+ */
+export interface ContactMessagesSelect<T extends boolean = true> {
+  name?: T;
+  email?: T;
+  enquiryType?: T;
+  message?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  name?: T;
+  role?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -261,10 +1208,20 @@ export interface UsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media_select".
+ * via the `definition` "exports_select".
  */
-export interface MediaSelect<T extends boolean = true> {
-  alt?: T;
+export interface ExportsSelect<T extends boolean = true> {
+  name?: T;
+  format?: T;
+  limit?: T;
+  page?: T;
+  sort?: T;
+  sortOrder?: T;
+  drafts?: T;
+  selectionToUse?: T;
+  fields?: T;
+  collectionSlug?: T;
+  where?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -279,11 +1236,89 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "imports_select".
+ */
+export interface ImportsSelect<T extends boolean = true> {
+  collectionSlug?: T;
+  importMode?: T;
+  matchField?: T;
+  status?: T;
+  summary?:
+    | T
+    | {
+        imported?: T;
+        updated?: T;
+        total?: T;
+        issues?: T;
+        issueDetails?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects_select".
+ */
+export interface RedirectsSelect<T extends boolean = true> {
+  from?: T;
+  to?:
+    | T
+    | {
+        type?: T;
+        reference?: T;
+        url?: T;
+      };
+  type?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
   key?: T;
   data?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs_select".
+ */
+export interface PayloadJobsSelect<T extends boolean = true> {
+  input?: T;
+  taskStatus?: T;
+  completedAt?: T;
+  totalTried?: T;
+  hasError?: T;
+  error?: T;
+  log?:
+    | T
+    | {
+        executedAt?: T;
+        completedAt?: T;
+        taskSlug?: T;
+        taskID?: T;
+        input?: T;
+        output?: T;
+        state?: T;
+        error?: T;
+        id?: T;
+      };
+  taskSlug?: T;
+  queue?: T;
+  waitUntil?: T;
+  processing?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -319,6 +1354,1354 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "homePage".
+ */
+export interface HomePage {
+  id: number;
+  hero: {
+    /**
+     * Choose what goes live at the top of the page. Promo video needs a Video uploaded below; without one, the banner image shows instead.
+     */
+    heroMode?: ('standard' | 'banner' | 'video') | null;
+    showPromoBanner?: boolean | null;
+    /**
+     * Optional. Where a click on the banner goes, e.g. /events/signature-evening or https://… Leave empty for no link.
+     */
+    promoLink?: string | null;
+    promoWidth?: ('framed' | 'full') | null;
+    /**
+     * Short, Medium and Tall fill the space and crop the image around its focal point (set it in Media by clicking the image).
+     */
+    promoHeight?: ('natural' | 'short' | 'medium' | 'tall') | null;
+    promoShowButtons?: boolean | null;
+    eyebrow: string;
+    /**
+     * Optional. Leave empty to show the photo without a headline.
+     */
+    headline?: string | null;
+    /**
+     * Optional. One line.
+     */
+    subhead?: string | null;
+    /**
+     * Optional. Plays in the promo banner (muted, looping, with a pause button). 10–15 s, MP4 or WebM, under 4 MB; best the same shape as the Poster. To use a new photo here only, choose "Create New". The pencil edits the shared photo everywhere it is used.
+     */
+    video?: (number | null) | Media;
+    /**
+     * Optional lighter cut of the video for phones and data saver: 720p, 2.5 MB or less. To use a new photo here only, choose "Create New". The pencil edits the shared photo everywhere it is used.
+     */
+    videoMobile?: (number | null) | Media;
+    /**
+     * The promo banner when "Show the promo banner" is on (use a wide image; it shows uncropped). With a video, it shows while the video loads and instead of it for visitors who prefer reduced motion. Under 150 KB where possible. To use a new photo here only, choose "Create New". The pencil edits the shared photo everywhere it is used.
+     */
+    poster: number | Media;
+    secondaryLabel: string;
+  };
+  manifesto: {
+    statement: string;
+    line: string;
+    linkLabel: string;
+  };
+  difference: {
+    eyebrow: string;
+    heading: string;
+    /**
+     * Tall 4:5 portrait that stays in place while the rows scroll. To use a new photo here only, choose "Create New". The pencil edits the shared photo everywhere it is used.
+     */
+    image?: (number | null) | Media;
+    rows?:
+      | {
+          from: string;
+          to: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  journey: {
+    eyebrow: string;
+    heading: string;
+    /**
+     * Meet → Connect → Converse → Collaborate → Grow, in this order.
+     */
+    steps?:
+      | {
+          title: string;
+          /**
+           * One line.
+           */
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    linkLabel: string;
+  };
+  membership: {
+    eyebrow: string;
+    heading: string;
+    body: string;
+    /**
+     * The spec shows 4 (Connections · Ideas · Opportunities · Growth); the brand one-pager adds Knowledge.
+     */
+    benefitWords?:
+      | {
+          word: string;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Large landscape photo, 3:2. To use a new photo here only, choose "Create New". The pencil edits the shared photo everywhere it is used.
+     */
+    image?: (number | null) | Media;
+    buttonLabel: string;
+  };
+  findYourPlace: {
+    eyebrow: string;
+    heading: string;
+    benefits?:
+      | {
+          title: string;
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  events: {
+    eyebrow: string;
+    heading: string;
+  };
+  stories: {
+    eyebrow: string;
+    heading: string;
+  };
+  numbers?: {
+    /**
+     * Only real, current numbers (spec s3). Stays hidden until turned on.
+     */
+    enabled?: boolean | null;
+    stats?:
+      | {
+          value: string;
+          label: string;
+          href?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  quote: {
+    quote: string;
+    /**
+     * Full-bleed photo, shown in the plum duotone. To use a new photo here only, choose "Create New". The pencil edits the shared photo everywhere it is used.
+     */
+    image?: (number | null) | Media;
+  };
+  community: {
+    eyebrow: string;
+    heading: string;
+  };
+  /**
+   * Optional. Leave empty to use the title, excerpt and cover image.
+   */
+  seo?: {
+    /**
+     * Shown as "Title — Elevate Collective".
+     */
+    title?: string | null;
+    /**
+     * Aim for 150–160 characters.
+     */
+    description?: string | null;
+    /**
+     * Social sharing image, 1200 × 630. Generated automatically if empty.
+     */
+    image?: (number | null) | Media;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "aboutPage".
+ */
+export interface AboutPage {
+  id: number;
+  hero: {
+    /**
+     * On: the page opens with the hero image (below) as a full-width banner, and the usual hero is hidden. Off: the usual hero.
+     */
+    showPromoBanner?: boolean | null;
+    /**
+     * Optional. Where a click on the banner goes, e.g. /events/signature-evening or https://… Leave empty for no link.
+     */
+    promoLink?: string | null;
+    promoWidth?: ('framed' | 'full') | null;
+    /**
+     * Short, Medium and Tall fill the space and crop the image around its focal point (set it in Media by clicking the image).
+     */
+    promoHeight?: ('natural' | 'short' | 'medium' | 'tall') | null;
+    promoShowButtons?: boolean | null;
+    eyebrow: string;
+    /**
+     * Optional. Leave empty to show the photo without a headline.
+     */
+    headline?: string | null;
+    /**
+     * Full-bleed photo of founders or members. To use a new photo here only, choose "Create New". The pencil edits the shared photo everywhere it is used.
+     */
+    image?: (number | null) | Media;
+  };
+  story: {
+    openingLine: string;
+    /**
+     * 3–5 short paragraphs, 300–500 words.
+     */
+    body?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    /**
+     * Stays in place beside the text. To use a new photo here only, choose "Create New". The pencil edits the shared photo everywhere it is used.
+     */
+    image?: (number | null) | Media;
+  };
+  missionVision: {
+    missionEyebrow: string;
+    /**
+     * Approved wording, used verbatim.
+     */
+    mission: string;
+    visionEyebrow: string;
+    /**
+     * Approved wording, used verbatim.
+     */
+    vision: string;
+  };
+  promise: {
+    statement: string;
+  };
+  values: {
+    eyebrow: string;
+    heading?: string | null;
+    items?:
+      | {
+          name: string;
+          /**
+           * What it means in practice, one line.
+           */
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  personality?: {
+    words?:
+      | {
+          word: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  team: {
+    eyebrow: string;
+    heading: string;
+  };
+  /**
+   * Optional. Leave empty to use the title, excerpt and cover image.
+   */
+  seo?: {
+    /**
+     * Shown as "Title — Elevate Collective".
+     */
+    title?: string | null;
+    /**
+     * Aim for 150–160 characters.
+     */
+    description?: string | null;
+    /**
+     * Social sharing image, 1200 × 630. Generated automatically if empty.
+     */
+    image?: (number | null) | Media;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "membershipPage".
+ */
+export interface MembershipPage {
+  id: number;
+  hero: {
+    /**
+     * On: the page opens with the Media image (below) as a full-width banner, and the usual hero is hidden. Off: the usual hero.
+     */
+    showPromoBanner?: boolean | null;
+    /**
+     * Optional. Where a click on the banner goes, e.g. /events/signature-evening or https://… Leave empty for no link.
+     */
+    promoLink?: string | null;
+    promoWidth?: ('framed' | 'full') | null;
+    /**
+     * Short, Medium and Tall fill the space and crop the image around its focal point (set it in Media by clicking the image).
+     */
+    promoHeight?: ('natural' | 'short' | 'medium' | 'tall') | null;
+    promoShowButtons?: boolean | null;
+    eyebrow: string;
+    /**
+     * Optional. Leave empty to show the photo without a headline.
+     */
+    headline?: string | null;
+    /**
+     * Optional. One sentence.
+     */
+    subhead?: string | null;
+    /**
+     * Photo or short muted video. To use a new photo here only, choose "Create New". The pencil edits the shared photo everywhere it is used.
+     */
+    media?: (number | null) | Media;
+  };
+  insight: {
+    statement: string;
+    body: string;
+  };
+  benefits: {
+    eyebrow: string;
+    heading: string;
+    panels?:
+      | {
+          eyebrow: string;
+          title: string;
+          body: string;
+          /**
+           * 3:2 landscape photo. To use a new photo here only, choose "Create New". The pencil edits the shared photo everywhere it is used.
+           */
+          image?: (number | null) | Media;
+          linkLabel?: string | null;
+          linkHref?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  audience: {
+    eyebrow: string;
+    heading: string;
+    segments?:
+      | {
+          title: string;
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    closingLine: string;
+  };
+  howItWorks: {
+    eyebrow: string;
+    heading: string;
+    steps?:
+      | {
+          title: string;
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  fee?: {
+    /**
+     * Hidden at launch. If a fee is introduced, show one quiet line.
+     */
+    show?: boolean | null;
+    /**
+     * For example "Membership is GHS 200 per year".
+     */
+    line?: string | null;
+  };
+  faq: {
+    eyebrow: string;
+    heading: string;
+  };
+  /**
+   * Optional. Leave empty to use the title, excerpt and cover image.
+   */
+  seo?: {
+    /**
+     * Shown as "Title — Elevate Collective".
+     */
+    title?: string | null;
+    /**
+     * Aim for 150–160 characters.
+     */
+    description?: string | null;
+    /**
+     * Social sharing image, 1200 × 630. Generated automatically if empty.
+     */
+    image?: (number | null) | Media;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "experiencesPage".
+ */
+export interface ExperiencesPage {
+  id: number;
+  hero?: {
+    /**
+     * On: the page opens with the hero image (below) as a full-width banner, and the usual hero is hidden. Off: the usual hero.
+     */
+    showPromoBanner?: boolean | null;
+    /**
+     * Optional. Where a click on the banner goes, e.g. /events/signature-evening or https://… Leave empty for no link.
+     */
+    promoLink?: string | null;
+    promoWidth?: ('framed' | 'full') | null;
+    /**
+     * Short, Medium and Tall fill the space and crop the image around its focal point (set it in Media by clicking the image).
+     */
+    promoHeight?: ('natural' | 'short' | 'medium' | 'tall') | null;
+    promoShowButtons?: boolean | null;
+    /**
+     * Optional. Leave empty to show the photo without a headline.
+     */
+    headline?: string | null;
+    /**
+     * Full-bleed photo. To use a new photo here only, choose "Create New". The pencil edits the shared photo everywhere it is used.
+     */
+    image?: (number | null) | Media;
+  };
+  chapters?: {
+    /**
+     * One chapter per step, in order: Meet, Connect, Converse, Collaborate, Grow.
+     */
+    items?:
+      | {
+          title: string;
+          /**
+           * 2–3 sentences.
+           */
+          text: string;
+          /**
+           * Landscape photo. To use a new photo here only, choose "Create New". The pencil edits the shared photo everywhere it is used.
+           */
+          image?: (number | null) | Media;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  formats: {
+    eyebrow: string;
+    heading: string;
+    items?:
+      | {
+          title: string;
+          text: string;
+          /**
+           * Photo for the card. To use a new photo here only, choose "Create New". The pencil edits the shared photo everywhere it is used.
+           */
+          image?: (number | null) | Media;
+          /**
+           * For example /events?format=conversation
+           */
+          href?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  events: {
+    eyebrow: string;
+    heading: string;
+  };
+  /**
+   * Optional. Leave empty to use the title, excerpt and cover image.
+   */
+  seo?: {
+    /**
+     * Shown as "Title — Elevate Collective".
+     */
+    title?: string | null;
+    /**
+     * Aim for 150–160 characters.
+     */
+    description?: string | null;
+    /**
+     * Social sharing image, 1200 × 630. Generated automatically if empty.
+     */
+    image?: (number | null) | Media;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "communityPage".
+ */
+export interface CommunityPage {
+  id: number;
+  hero?: {
+    /**
+     * On: the page opens with the hero image (below) as a full-width banner, and the usual hero is hidden. Off: the usual hero.
+     */
+    showPromoBanner?: boolean | null;
+    /**
+     * Optional. Where a click on the banner goes, e.g. /events/signature-evening or https://… Leave empty for no link.
+     */
+    promoLink?: string | null;
+    promoWidth?: ('framed' | 'full') | null;
+    /**
+     * Short, Medium and Tall fill the space and crop the image around its focal point (set it in Media by clicking the image).
+     */
+    promoHeight?: ('natural' | 'short' | 'medium' | 'tall') | null;
+    promoShowButtons?: boolean | null;
+    /**
+     * Optional. Leave empty to show the photo without a headline.
+     */
+    headline?: string | null;
+    /**
+     * Full-bleed photo. To use a new photo here only, choose "Create New". The pencil edits the shared photo everywhere it is used.
+     */
+    image?: (number | null) | Media;
+  };
+  channels?: {
+    items?:
+      | {
+          platform: 'whatsapp' | 'instagram' | 'tiktok' | 'linkedin';
+          /**
+           * For example "The living room".
+           */
+          role: string;
+          /**
+           * 2 sentences.
+           */
+          description: string;
+          buttonLabel: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  newsletter: {
+    heading: string;
+    line?: string | null;
+  };
+  /**
+   * Optional. Leave empty to use the title, excerpt and cover image.
+   */
+  seo?: {
+    /**
+     * Shown as "Title — Elevate Collective".
+     */
+    title?: string | null;
+    /**
+     * Aim for 150–160 characters.
+     */
+    description?: string | null;
+    /**
+     * Social sharing image, 1200 × 630. Generated automatically if empty.
+     */
+    image?: (number | null) | Media;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The website’s /events page: its hero, and the message shown when nothing is scheduled. To add or edit events themselves, go to Content › Events.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "eventsPage".
+ */
+export interface EventsPage {
+  id: number;
+  hero?: {
+    /**
+     * On: the page opens with the hero image (below) as a full-width banner, and the usual hero is hidden. Off: the usual hero.
+     */
+    showPromoBanner?: boolean | null;
+    /**
+     * Optional. Where a click on the banner goes, e.g. /events/signature-evening or https://… Leave empty for no link.
+     */
+    promoLink?: string | null;
+    promoWidth?: ('framed' | 'full') | null;
+    /**
+     * Short, Medium and Tall fill the space and crop the image around its focal point (set it in Media by clicking the image).
+     */
+    promoHeight?: ('natural' | 'short' | 'medium' | 'tall') | null;
+    promoShowButtons?: boolean | null;
+    /**
+     * Optional. Leave empty to show the photo without a headline.
+     */
+    headline?: string | null;
+    /**
+     * Short hero photo. To use a new photo here only, choose "Create New". The pencil edits the shared photo everywhere it is used.
+     */
+    image?: (number | null) | Media;
+  };
+  emptyState: {
+    /**
+     * Shown with a newsletter form when nothing is scheduled.
+     */
+    line: string;
+  };
+  /**
+   * Optional. Leave empty to use the title, excerpt and cover image.
+   */
+  seo?: {
+    /**
+     * Shown as "Title — Elevate Collective".
+     */
+    title?: string | null;
+    /**
+     * Aim for 150–160 characters.
+     */
+    description?: string | null;
+    /**
+     * Social sharing image, 1200 × 630. Generated automatically if empty.
+     */
+    image?: (number | null) | Media;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The website’s /stories page hero. To write or edit stories themselves, go to Content › Stories.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "storiesPage".
+ */
+export interface StoriesPage {
+  id: number;
+  hero?: {
+    /**
+     * On: the page opens with the hero image (below) as a full-width banner, and the usual hero is hidden. Off: the usual hero.
+     */
+    showPromoBanner?: boolean | null;
+    /**
+     * Optional. Where a click on the banner goes, e.g. /events/signature-evening or https://… Leave empty for no link.
+     */
+    promoLink?: string | null;
+    promoWidth?: ('framed' | 'full') | null;
+    /**
+     * Short, Medium and Tall fill the space and crop the image around its focal point (set it in Media by clicking the image).
+     */
+    promoHeight?: ('natural' | 'short' | 'medium' | 'tall') | null;
+    promoShowButtons?: boolean | null;
+    /**
+     * Optional. Leave empty to show the photo without a headline.
+     */
+    headline?: string | null;
+    /**
+     * Short hero photo. To use a new photo here only, choose "Create New". The pencil edits the shared photo everywhere it is used.
+     */
+    image?: (number | null) | Media;
+  };
+  /**
+   * Optional. Leave empty to use the title, excerpt and cover image.
+   */
+  seo?: {
+    /**
+     * Shown as "Title — Elevate Collective".
+     */
+    title?: string | null;
+    /**
+     * Aim for 150–160 characters.
+     */
+    description?: string | null;
+    /**
+     * Social sharing image, 1200 × 630. Generated automatically if empty.
+     */
+    image?: (number | null) | Media;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "navigation".
+ */
+export interface Navigation {
+  id: number;
+  /**
+   * Shown in the header on screens 1024 px and wider (laptops and desktops). Phones and tablets use the menu.
+   */
+  headerLinks?:
+    | {
+        label: string;
+        /**
+         * A site path like /events, or a full https:// link.
+         */
+        href: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The large links in the full-screen menu.
+   */
+  menuLinks?:
+    | {
+        label: string;
+        /**
+         * A site path like /events, or a full https:// link.
+         */
+        href: string;
+        id?: string | null;
+      }[]
+    | null;
+  footerColumns?:
+    | {
+        title: string;
+        links?:
+          | {
+              label: string;
+              /**
+               * A site path like /events, or a full https:// link.
+               */
+              href: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "siteSettings".
+ */
+export interface SiteSetting {
+  id: number;
+  siteName: string;
+  tagline: string;
+  rallyingLine: string;
+  /**
+   * Default copy for the Apply band that closes every page.
+   */
+  applyBand: {
+    heading: string;
+    line: string;
+  };
+  /**
+   * The "E" monogram on its own. SVG, gold or white, transparent background.
+   */
+  logoMonogram?: (number | null) | Media;
+  /**
+   * The full "Elevate Collective" lockup for dark grounds (plum header, menu, footer). SVG in white, paper or gold.
+   */
+  logoLockup?: (number | null) | Media;
+  /**
+   * The same lockup for light grounds (the header over paper sections, the Apply page). SVG in plum.
+   */
+  logoLockupLight?: (number | null) | Media;
+  /**
+   * Browser tab icon. A square PNG, 512 × 512.
+   */
+  favicon?: (number | null) | Media;
+  contactEmail?: string | null;
+  city?: string | null;
+  social?: {
+    instagram?: string | null;
+    tiktok?: string | null;
+    linkedin?: string | null;
+  };
+  /**
+   * For example "every month". Used on the Apply band and thank-you page.
+   */
+  applicationReviewCadence?: string | null;
+  /**
+   * How many days applicants wait to hear back.
+   */
+  responseTimeDays?: number | null;
+  /**
+   * Options for the Industry question on the application.
+   */
+  industries?:
+    | {
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Sent only in the acceptance email. Never shown on the site. Visible to admins only.
+   */
+  whatsappInviteUrl?: string | null;
+  announcement?: {
+    active?: boolean | null;
+    text?: string | null;
+    link?: string | null;
+  };
+  defaultSeo?: {
+    description?: string | null;
+    image?: (number | null) | Media;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "homePage_select".
+ */
+export interface HomePageSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        heroMode?: T;
+        showPromoBanner?: T;
+        promoLink?: T;
+        promoWidth?: T;
+        promoHeight?: T;
+        promoShowButtons?: T;
+        eyebrow?: T;
+        headline?: T;
+        subhead?: T;
+        video?: T;
+        videoMobile?: T;
+        poster?: T;
+        secondaryLabel?: T;
+      };
+  manifesto?:
+    | T
+    | {
+        statement?: T;
+        line?: T;
+        linkLabel?: T;
+      };
+  difference?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        image?: T;
+        rows?:
+          | T
+          | {
+              from?: T;
+              to?: T;
+              id?: T;
+            };
+      };
+  journey?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        steps?:
+          | T
+          | {
+              title?: T;
+              text?: T;
+              id?: T;
+            };
+        linkLabel?: T;
+      };
+  membership?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        body?: T;
+        benefitWords?:
+          | T
+          | {
+              word?: T;
+              id?: T;
+            };
+        image?: T;
+        buttonLabel?: T;
+      };
+  findYourPlace?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        benefits?:
+          | T
+          | {
+              title?: T;
+              text?: T;
+              id?: T;
+            };
+      };
+  events?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+      };
+  stories?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+      };
+  numbers?:
+    | T
+    | {
+        enabled?: T;
+        stats?:
+          | T
+          | {
+              value?: T;
+              label?: T;
+              href?: T;
+              id?: T;
+            };
+      };
+  quote?:
+    | T
+    | {
+        quote?: T;
+        image?: T;
+      };
+  community?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "aboutPage_select".
+ */
+export interface AboutPageSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        showPromoBanner?: T;
+        promoLink?: T;
+        promoWidth?: T;
+        promoHeight?: T;
+        promoShowButtons?: T;
+        eyebrow?: T;
+        headline?: T;
+        image?: T;
+      };
+  story?:
+    | T
+    | {
+        openingLine?: T;
+        body?: T;
+        image?: T;
+      };
+  missionVision?:
+    | T
+    | {
+        missionEyebrow?: T;
+        mission?: T;
+        visionEyebrow?: T;
+        vision?: T;
+      };
+  promise?:
+    | T
+    | {
+        statement?: T;
+      };
+  values?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        items?:
+          | T
+          | {
+              name?: T;
+              text?: T;
+              id?: T;
+            };
+      };
+  personality?:
+    | T
+    | {
+        words?:
+          | T
+          | {
+              word?: T;
+              id?: T;
+            };
+      };
+  team?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "membershipPage_select".
+ */
+export interface MembershipPageSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        showPromoBanner?: T;
+        promoLink?: T;
+        promoWidth?: T;
+        promoHeight?: T;
+        promoShowButtons?: T;
+        eyebrow?: T;
+        headline?: T;
+        subhead?: T;
+        media?: T;
+      };
+  insight?:
+    | T
+    | {
+        statement?: T;
+        body?: T;
+      };
+  benefits?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        panels?:
+          | T
+          | {
+              eyebrow?: T;
+              title?: T;
+              body?: T;
+              image?: T;
+              linkLabel?: T;
+              linkHref?: T;
+              id?: T;
+            };
+      };
+  audience?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        segments?:
+          | T
+          | {
+              title?: T;
+              text?: T;
+              id?: T;
+            };
+        closingLine?: T;
+      };
+  howItWorks?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        steps?:
+          | T
+          | {
+              title?: T;
+              text?: T;
+              id?: T;
+            };
+      };
+  fee?:
+    | T
+    | {
+        show?: T;
+        line?: T;
+      };
+  faq?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "experiencesPage_select".
+ */
+export interface ExperiencesPageSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        showPromoBanner?: T;
+        promoLink?: T;
+        promoWidth?: T;
+        promoHeight?: T;
+        promoShowButtons?: T;
+        headline?: T;
+        image?: T;
+      };
+  chapters?:
+    | T
+    | {
+        items?:
+          | T
+          | {
+              title?: T;
+              text?: T;
+              image?: T;
+              id?: T;
+            };
+      };
+  formats?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        items?:
+          | T
+          | {
+              title?: T;
+              text?: T;
+              image?: T;
+              href?: T;
+              id?: T;
+            };
+      };
+  events?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "communityPage_select".
+ */
+export interface CommunityPageSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        showPromoBanner?: T;
+        promoLink?: T;
+        promoWidth?: T;
+        promoHeight?: T;
+        promoShowButtons?: T;
+        headline?: T;
+        image?: T;
+      };
+  channels?:
+    | T
+    | {
+        items?:
+          | T
+          | {
+              platform?: T;
+              role?: T;
+              description?: T;
+              buttonLabel?: T;
+              id?: T;
+            };
+      };
+  newsletter?:
+    | T
+    | {
+        heading?: T;
+        line?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "eventsPage_select".
+ */
+export interface EventsPageSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        showPromoBanner?: T;
+        promoLink?: T;
+        promoWidth?: T;
+        promoHeight?: T;
+        promoShowButtons?: T;
+        headline?: T;
+        image?: T;
+      };
+  emptyState?:
+    | T
+    | {
+        line?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "storiesPage_select".
+ */
+export interface StoriesPageSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        showPromoBanner?: T;
+        promoLink?: T;
+        promoWidth?: T;
+        promoHeight?: T;
+        promoShowButtons?: T;
+        headline?: T;
+        image?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "navigation_select".
+ */
+export interface NavigationSelect<T extends boolean = true> {
+  headerLinks?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+        id?: T;
+      };
+  menuLinks?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+        id?: T;
+      };
+  footerColumns?:
+    | T
+    | {
+        title?: T;
+        links?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "siteSettings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  siteName?: T;
+  tagline?: T;
+  rallyingLine?: T;
+  applyBand?:
+    | T
+    | {
+        heading?: T;
+        line?: T;
+      };
+  logoMonogram?: T;
+  logoLockup?: T;
+  logoLockupLight?: T;
+  favicon?: T;
+  contactEmail?: T;
+  city?: T;
+  social?:
+    | T
+    | {
+        instagram?: T;
+        tiktok?: T;
+        linkedin?: T;
+      };
+  applicationReviewCadence?: T;
+  responseTimeDays?: T;
+  industries?:
+    | T
+    | {
+        label?: T;
+        id?: T;
+      };
+  whatsappInviteUrl?: T;
+  announcement?:
+    | T
+    | {
+        active?: T;
+        text?: T;
+        link?: T;
+      };
+  defaultSeo?:
+    | T
+    | {
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "collections_widget".
  */
 export interface CollectionsWidget {
@@ -326,6 +2709,69 @@ export interface CollectionsWidget {
     [k: string]: unknown;
   };
   width: 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskCreateCollectionExport".
+ */
+export interface TaskCreateCollectionExport {
+  input: {
+    id: string;
+    name: string;
+    batchSize?: number | null;
+    collectionSlug:
+      | 'events'
+      | 'stories'
+      | 'people'
+      | 'testimonials'
+      | 'faqs'
+      | 'legalPages'
+      | 'media'
+      | 'applications'
+      | 'eventInterest'
+      | 'contactMessages'
+      | 'users'
+      | 'exports'
+      | 'imports';
+    drafts?: ('yes' | 'no') | null;
+    exportCollection: string;
+    fields?: string[] | null;
+    format: 'csv' | 'json';
+    limit?: number | null;
+    locale?: string | null;
+    maxLimit?: number | null;
+    page?: number | null;
+    sort?: string | null;
+    userCollection?: string | null;
+    userID?: string | null;
+    where?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskCreateCollectionImport".
+ */
+export interface TaskCreateCollectionImport {
+  input: {
+    importId: string;
+    importCollection: string;
+    userID?: string | null;
+    userCollection?: string | null;
+    batchSize?: number | null;
+    debug?: boolean | null;
+    defaultVersionStatus?: ('draft' | 'published') | null;
+    maxLimit?: number | null;
+  };
+  output?: unknown;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

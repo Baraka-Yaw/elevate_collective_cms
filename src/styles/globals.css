@@ -1,0 +1,664 @@
+@layer theme, base, components, utilities;
+
+/* Preflight and utilities only: Tailwind's default theme is left out on purpose,
+   so tokens.css is the complete design vocabulary. */
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@import './tokens.css';
+@import './components.css';
+
+@custom-variant reduced-motion (@media (prefers-reduced-motion: reduce));
+
+/* ── Base ──────────────────────────────────────────────────────────────── */
+
+@layer base {
+  html {
+    background: var(--color-canvas);
+    color: var(--color-espresso);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-weight: var(--text-body--font-weight);
+    min-height: 100svh;
+  }
+
+  ::selection {
+    background: var(--color-plum);
+    color: var(--color-paper);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+
+  #main:focus {
+    outline: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ── Components ────────────────────────────────────────────────────────── */
+
+@layer components {
+  /* Containers: content 1280 / reading 680 / full, with the s4 side margins */
+  .container-content,
+  .container-reading,
+  .container-full {
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: var(--gutter-x);
+  }
+  .container-content {
+    max-width: calc(var(--container-content) + 2 * var(--gutter-x));
+  }
+  .container-reading {
+    max-width: calc(var(--container-reading) + 2 * var(--gutter-x));
+  }
+
+  /* a.skip-link outranks .btn-primary, which sets position: relative */
+  a.skip-link {
+    position: fixed;
+    top: var(--header-top);
+    left: var(--header-top);
+    z-index: 100;
+    transform: translateY(-200%);
+  }
+  a.skip-link:focus {
+    transform: none;
+  }
+
+  /* ── Liquid glass (s4 "Material: liquid glass") ─────────────────────── */
+
+  .glass {
+    position: relative;
+    isolation: isolate;
+    background: var(--_glass-bg);
+    -webkit-backdrop-filter: var(--_glass-filter);
+    backdrop-filter: var(--_glass-filter);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-inner-highlight);
+  }
+
+  /* Specular highlight: soft white sheen top-left (25% → 0%). Pointer moves it up to 12px. */
+  .glass::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      140% 90% at calc(12% + var(--glass-hl-x, 0px)) calc(0% + var(--glass-hl-y, 0px)),
+      rgb(255 255 255 / var(--glass-hl-alpha, 0.25)),
+      transparent 55%
+    );
+    transition: --glass-hl-alpha 200ms;
+  }
+
+  .glass-float {
+    box-shadow: var(--glass-inner-highlight), var(--shadow-glass);
+  }
+
+  /* Thin and regular glass always sit behind light text, so they carry the plum tint */
+  .glass-thin {
+    --_glass-bg: linear-gradient(var(--glass-thin-surface), var(--glass-thin-surface)),
+      var(--glass-dark-tint);
+    --_glass-filter: var(--glass-thin-filter);
+    --_glass-solid: var(--glass-solid-dark);
+    color: var(--color-paper);
+    text-shadow: var(--glass-text-shadow);
+  }
+  .glass-regular {
+    --_glass-bg: linear-gradient(var(--glass-regular-surface), var(--glass-regular-surface)),
+      var(--glass-dark-tint);
+    --_glass-filter: var(--glass-regular-filter);
+    --_glass-solid: var(--glass-solid-dark);
+    color: var(--color-paper);
+    text-shadow: var(--glass-text-shadow);
+  }
+  .glass-thick {
+    --_glass-bg: var(--glass-thick-surface);
+    --_glass-filter: var(--glass-thick-filter);
+    --_glass-solid: var(--glass-solid-dark);
+    color: var(--color-paper);
+    text-shadow: var(--glass-text-shadow);
+  }
+  /* Clear glass (clean layout): Apple-style frosted white over the canvas glows.
+     Bright rim, double inner highlight, deep soft shadow; espresso text. */
+  .glass-clear {
+    --_glass-bg: linear-gradient(180deg, rgb(255 255 255 / 0.66), rgb(255 255 255 / 0.4));
+    --_glass-filter: blur(24px) saturate(190%);
+    --_glass-solid: rgb(249 247 244 / 0.97);
+    --glass-hl-alpha: 0.6;
+    color: var(--color-espresso);
+    border-color: rgb(255 255 255 / 0.8);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.95),
+      inset 0 -1px 0 rgb(255 255 255 / 0.35),
+      0 0 0 1px rgb(46 26 32 / 0.05),
+      0 24px 56px -24px rgb(46 26 32 / 0.35);
+  }
+  .glass-clear.glass-interactive:hover {
+    --glass-hl-alpha: 0.85;
+  }
+
+  .glass-light {
+    --_glass-bg: var(--glass-light-surface);
+    --_glass-filter: var(--glass-light-filter);
+    --_glass-solid: var(--glass-solid-light);
+    color: var(--color-espresso);
+  }
+
+  /* Header (clean layout): a full-width bar on the canvas, softly blurred, with a
+     hairline underneath once the page scrolls. Always the light treatment. */
+  .site-header {
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.5), rgb(239 235 230 / 0.42));
+    -webkit-backdrop-filter: blur(24px) saturate(190%);
+    backdrop-filter: blur(24px) saturate(190%);
+    box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.6);
+    border-bottom: 1px solid transparent;
+    color: var(--color-espresso);
+    transition:
+      border-color 300ms var(--ease-reveal),
+      box-shadow 300ms var(--ease-reveal);
+  }
+  .site-header[data-compact] {
+    border-bottom-color: rgb(46 26 32 / 0.08);
+    box-shadow:
+      inset 0 -1px 0 rgb(255 255 255 / 0.6),
+      0 8px 24px -16px rgb(46 26 32 / 0.25);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .site-header {
+      background: var(--color-canvas);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+  .site-header[data-menu-open] {
+    visibility: hidden;
+  }
+  :root.glass-solid .site-header {
+    background: var(--color-canvas);
+  }
+
+  /* Menu overlay: thick glass over a plum underlay, so paper text stays at 4.5:1
+     even when the page behind is paper (thick glass alone measures about 3.8:1). */
+  .site-menu {
+    --_glass-bg: linear-gradient(var(--glass-thick-surface), var(--glass-thick-surface)),
+      var(--glass-dark-tint);
+  }
+
+  /* Light weights never sit on glass (s4 type rules) */
+  .glass :is(.text-body-l, .text-quote) {
+    font-weight: var(--font-weight-normal);
+  }
+
+  /* Featured glass only: 1 px gold gradient edge */
+  .glass-edge-gold::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: var(--glass-edge-gold);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+
+  /* Hover lifts the highlight; pressing scales to 0.98 and brightens it further */
+  .glass-interactive {
+    transition:
+      transform 200ms var(--ease-reveal),
+      --glass-hl-alpha 200ms var(--ease-reveal);
+  }
+  .glass-interactive:hover {
+    --glass-hl-alpha: 0.35;
+  }
+  .glass-interactive:active {
+    transform: scale(0.98);
+    --glass-hl-alpha: 0.45;
+  }
+
+  /* Settling: scale 0.96 → 1 while the blur ramps up over 400 ms */
+  .glass-settle {
+    animation: glass-settle 400ms var(--ease-reveal) both;
+  }
+
+  /* Solid fallbacks (s4): no backdrop-filter, reduced transparency, or a low-power
+     device (html.glass-solid, set by the inline script in the site layout). */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass {
+      background: var(--_glass-solid);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass {
+      background: var(--_glass-solid);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+  :root.glass-solid .glass {
+    background: var(--_glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* ── Primary button: "liquid gold" ──────────────────────────────────── */
+
+  /* Primary: a glossy plum pill. Lighter at the top, a bright inner rim, a soft
+     plum glow, and a sheen that follows the pointer (GlassPointer) */
+  .btn-primary {
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(180deg, #6a1a52 0%, var(--color-plum) 55%, #3d0a30 100%);
+    color: var(--color-paper);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.35),
+      inset 0 -2px 6px rgb(0 0 0 / 0.25),
+      0 0 0 1px rgb(74 14 58 / 0.9),
+      0 8px 22px -6px rgb(74 14 58 / 0.6);
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    inset: 1px;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      120% 70% at calc(30% + var(--glass-hl-x, 0px)) calc(0% + var(--glass-hl-y, 0px)),
+      rgb(255 255 255 / var(--glass-hl-alpha, 0.28)),
+      transparent 60%
+    );
+    transition: --glass-hl-alpha 200ms;
+  }
+  .btn-primary:hover {
+    --glass-hl-alpha: 0.42;
+  }
+  /* Secondary: a clear glass pill */
+  .btn-surface {
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.55));
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    backdrop-filter: blur(16px) saturate(180%);
+    color: var(--color-espresso);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 1),
+      inset 0 -1px 0 rgb(255 255 255 / 0.4),
+      0 0 0 1px rgb(46 26 32 / 0.08),
+      0 8px 20px -10px rgb(46 26 32 / 0.3);
+  }
+  .btn-surface::before {
+    content: '';
+    position: absolute;
+    inset: 1px;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      120% 70% at calc(30% + var(--glass-hl-x, 0px)) calc(0% + var(--glass-hl-y, 0px)),
+      rgb(255 255 255 / var(--glass-hl-alpha, 0.6)),
+      transparent 60%
+    );
+  }
+  .btn-surface:hover {
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.7));
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .btn-surface {
+      background: var(--color-white);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  /* A bright glass rim around a photo */
+  .glass-rim {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      0 0 0 1px rgb(255 255 255 / 0.7),
+      0 32px 64px -32px rgb(46 26 32 / 0.45);
+  }
+
+  /* Soft colour glows behind glass, so it has something to frost (clean layout) */
+  /* Not clipped here (clipping shows the blur's edge): the parent section clips instead */
+  .glass-glows {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    /* Fade out before the edges, so no section boundary ever cuts a glow. Clipped
+       at those (invisible) edges so the drift never widens the page */
+    overflow: clip;
+    -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 45%, transparent 100%);
+    mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 45%, transparent 100%);
+  }
+  .glass-glows > span {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    animation: ambient-drift 38s ease-in-out infinite alternate;
+  }
+  .glass-glows > span:nth-child(1) {
+    width: 46%;
+    aspect-ratio: 1;
+    left: 2%;
+    bottom: -6%;
+    background: rgb(111 31 75 / 0.5);
+  }
+  .glass-glows > span:nth-child(2) {
+    width: 38%;
+    aspect-ratio: 1;
+    right: 0;
+    top: 18%;
+    background: rgb(212 168 92 / 0.5);
+    animation-direction: alternate-reverse;
+    animation-duration: 46s;
+  }
+  .glass-glows > span:nth-child(3) {
+    width: 34%;
+    aspect-ratio: 1;
+    left: 34%;
+    top: 34%;
+    background: rgb(215 182 183 / 0.7);
+    animation-duration: 52s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .glass-glows > span {
+      animation: none;
+    }
+  }
+
+  /* The one card style: a lighter surface on the canvas, soft corners, no heavy border */
+  .card {
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      0 0 0 1px rgb(46 26 32 / 0.04);
+  }
+
+  /* Dot grid on light grounds (clean layout): 1 px dots every 24 px, fading out at the edges */
+  .dot-field {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: radial-gradient(rgb(46 26 32 / 0.16) 1px, transparent 1.3px);
+    background-size: 24px 24px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%);
+  }
+  .dot-field[data-intensity='low'] {
+    opacity: 0.6;
+  }
+
+  /* ── Ambient field: slow-drifting blurred colour behind glass ───────── */
+
+  .ambient {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background: var(--_ambient-base);
+  }
+  .ambient-plum {
+    --_ambient-base: var(--color-plum);
+    --_blob-1: var(--color-mulberry);
+    --_blob-2: color-mix(in srgb, var(--color-mauve) 70%, transparent);
+    --_blob-3: color-mix(in srgb, var(--color-gold) 10%, transparent);
+    --_blob-4: var(--color-mulberry);
+  }
+  .ambient-paper {
+    --_ambient-base: var(--color-paper);
+    --_blob-1: color-mix(in srgb, var(--color-blush) 70%, transparent);
+    --_blob-2: var(--color-beige);
+    --_blob-3: color-mix(in srgb, var(--color-blush) 45%, transparent);
+    --_blob-4: var(--color-beige);
+  }
+  .ambient[data-intensity='low'] .ambient-blob {
+    opacity: 0.55;
+  }
+  .ambient-blob {
+    position: absolute;
+    width: 70vmax;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    will-change: transform;
+    animation: ambient-drift var(--_dur) ease-in-out infinite alternate;
+  }
+  .ambient-blob:nth-child(1) {
+    --_dur: 44s;
+    top: -30vmax;
+    left: -20vmax;
+    background: radial-gradient(closest-side, var(--_blob-1), transparent);
+  }
+  .ambient-blob:nth-child(2) {
+    --_dur: 56s;
+    bottom: -35vmax;
+    right: -25vmax;
+    background: radial-gradient(closest-side, var(--_blob-2), transparent);
+    animation-direction: alternate-reverse;
+  }
+  .ambient-blob:nth-child(3) {
+    --_dur: 40s;
+    top: 10%;
+    right: -10vmax;
+    width: 50vmax;
+    background: radial-gradient(closest-side, var(--_blob-3), transparent);
+  }
+  .ambient-blob:nth-child(4) {
+    --_dur: 60s;
+    bottom: -20vmax;
+    left: 15%;
+    width: 55vmax;
+    background: radial-gradient(closest-side, var(--_blob-4), transparent);
+    animation-direction: alternate-reverse;
+    opacity: 0.6;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ambient-blob {
+      animation: none;
+    }
+  }
+
+  /* ── Grain: fine paper texture. Placeholder noise until the brand scan arrives ── */
+
+  .grain {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: multiply;
+    opacity: 0.05;
+  }
+  .grain[data-strength='strong'] {
+    mix-blend-mode: overlay;
+    opacity: 0.14;
+  }
+  .ambient .grain {
+    z-index: 0;
+  }
+}
+
+@keyframes glass-settle {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+    -webkit-backdrop-filter: blur(0);
+    backdrop-filter: blur(0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    -webkit-backdrop-filter: var(--_glass-filter);
+    backdrop-filter: var(--_glass-filter);
+  }
+}
+
+@keyframes ambient-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(8vmax, 6vmax, 0) scale(1.12);
+  }
+}
+
+@property --glass-hl-alpha {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0.25;
+}
+
+/*
+ * Dark mode (html[data-theme='dark'], set before paint by the site layout from the
+ * visitor's choice or their system setting). Unlayered, so it overrides the light
+ * values above. The colour tokens are swapped; literal light-only surfaces
+ * (glass, header, pills) get dark versions; plum text becomes a light plum.
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-canvas: #151013;
+  --color-canvas-deep: #1c1418;
+  --color-surface: #221a1e;
+  --color-white: #2a2025;
+  --color-espresso: #f3ece6; /* the ink colour: light text in dark mode */
+  --color-ink-muted: #b9a9ae;
+  --color-field-border: #4d3d43;
+  --color-beige: #2a1f23;
+  --glass-light-surface: rgb(42 32 37 / 0.62);
+  --glass-solid-light: rgb(34 26 30 / 0.96);
+  --plum-on-dark: #dcaccb;
+}
+
+/* Plum and mulberry text read too dark on the dark canvas: use a light plum */
+:root[data-theme='dark'] :is(.text-plum, .text-mulberry),
+:root[data-theme='dark'] :is(.hover\:text-plum, .hover\:text-mulberry):hover,
+:root[data-theme='dark'] .prose :is(h2, h3, a, a:hover) {
+  color: var(--plum-on-dark);
+}
+:root[data-theme='dark'] .decoration-plum {
+  text-decoration-color: var(--plum-on-dark);
+}
+:root[data-theme='dark'] .text-error {
+  color: #f2a3a3;
+}
+:root[data-theme='dark'] .text-success {
+  color: #7fd4a0;
+}
+:root[data-theme='dark'] .bg-success {
+  background-color: #7fd4a0;
+}
+
+:root[data-theme='dark'] .site-header {
+  background: linear-gradient(180deg, rgb(34 26 30 / 0.62), rgb(21 16 19 / 0.5));
+  box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.06);
+}
+:root[data-theme='dark'] .site-header[data-compact] {
+  border-bottom-color: rgb(255 255 255 / 0.08);
+  box-shadow: 0 8px 24px -16px rgb(0 0 0 / 0.6);
+}
+/* Uploaded lockups: the white version on the dark header */
+:root[data-theme='dark'] :is(.site-header, [data-logo-ground='light']) .logo-for-dark {
+  display: inline;
+}
+:root[data-theme='dark'] :is(.site-header, [data-logo-ground='light']) .logo-for-light {
+  display: none;
+}
+
+:root[data-theme='dark'] .glass-clear {
+  --_glass-bg: linear-gradient(180deg, rgb(52 40 46 / 0.62), rgb(34 26 30 / 0.42));
+  --_glass-solid: rgb(34 26 30 / 0.97);
+  --glass-hl-alpha: 0.12;
+  border-color: rgb(255 255 255 / 0.12);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 0 0 1px rgb(0 0 0 / 0.3),
+    0 24px 56px -24px rgb(0 0 0 / 0.65);
+}
+:root[data-theme='dark'] .btn-surface {
+  --glass-hl-alpha: 0.12;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.05));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    0 0 0 1px rgb(255 255 255 / 0.1),
+    0 8px 20px -10px rgb(0 0 0 / 0.5);
+}
+:root[data-theme='dark'] .btn-surface:hover {
+  background: rgb(255 255 255 / 0.16);
+}
+:root[data-theme='dark'] .card {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.05),
+    0 0 0 1px rgb(255 255 255 / 0.06);
+}
+:root[data-theme='dark'] .dot-field {
+  background-image: radial-gradient(rgb(255 255 255 / 0.1) 1px, transparent 1.3px);
+}
+:root[data-theme='dark'] .glass-glows > span:nth-child(1) {
+  background: rgb(150 50 115 / 0.45);
+}
+:root[data-theme='dark'] .glass-glows > span:nth-child(2) {
+  background: rgb(212 168 92 / 0.22);
+}
+:root[data-theme='dark'] .glass-glows > span:nth-child(3) {
+  background: rgb(215 182 183 / 0.16);
+}
+
+:root[data-theme='dark'] .hero-node {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 0 0 1px rgb(255 255 255 / 0.06),
+    0 12px 32px -16px rgb(0 0 0 / 0.6);
+}
+
+:root[data-theme='dark'] .glass-rim {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 0 0 1px rgb(255 255 255 / 0.14),
+    0 32px 64px -32px rgb(0 0 0 / 0.7);
+}
+
+/* The theme switch shows the moon in light mode and the sun in dark mode */
+.theme-icon-sun {
+  display: none;
+}
+:root[data-theme='dark'] .theme-icon-sun {
+  display: block;
+}
+:root[data-theme='dark'] .theme-icon-moon {
+  display: none;
+}

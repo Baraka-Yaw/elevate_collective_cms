@@ -1,0 +1,392 @@
+/* Component styles that Tailwind utilities can't express on their own (spec s4, s7). */
+
+@layer components {
+  /* ── Glass modifiers ────────────────────────────────────────────────── */
+
+  /* Small repeated tiles (journey discs, stat tiles) sit on an ambient field that is
+     already soft, so they keep the tint and edge but skip the blur. This keeps the
+     page within the "at most 3 blurred surfaces on screen" rule (s4). */
+  .glass-noblur {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* Cards in long grids: solid tint, glass only on hover or focus (s4) */
+  .glass-on-hover {
+    background: var(--_glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    transition: background 300ms var(--ease-reveal);
+  }
+  :is(a, .group):is(:hover, :focus-visible, :focus-within) .glass-on-hover {
+    background: var(--_glass-bg);
+    -webkit-backdrop-filter: var(--_glass-filter);
+    backdrop-filter: var(--_glass-filter);
+  }
+
+  /* Refraction: bends the backdrop at the edges, only when html.can-refract is set.
+     Currently never set (see the site layout): Chrome drops the blur when the
+     displacement filter is applied. Reduced motion and the solid fallback keep
+     plain blur (s4). */
+  :root.can-refract .glass-refract {
+    -webkit-backdrop-filter: url(#glass-refraction) var(--_glass-filter);
+    backdrop-filter: url(#glass-refraction) var(--_glass-filter);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root.can-refract .glass-refract {
+      -webkit-backdrop-filter: var(--_glass-filter);
+      backdrop-filter: var(--_glass-filter);
+    }
+  }
+  :root.glass-solid .glass-refract {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* Thin gold-foil rule (s4: gold for thin rules) */
+  .rule-gold {
+    display: block;
+    height: 1px;
+    width: 64px;
+    background: var(--gold-foil);
+  }
+
+  /* Hero "Scroll" cue: a thin line that draws downwards, on a loop */
+  .scroll-cue {
+    display: block;
+    width: 1px;
+    height: 48px;
+    background: linear-gradient(var(--color-gold), transparent);
+    transform-origin: top;
+    animation: scroll-cue 2.4s var(--ease-reveal) infinite;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Scroll reveals (s4 Motion): fade in and rise 24 px over 700 ms once 20% is on
+     screen (Reveal sets data-shown), staggered 80 ms inside a group. Hidden only
+     when scripts run (html.js); reduced motion shows everything at once. */
+  :root.js [data-reveal] {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      opacity 700ms var(--ease-reveal),
+      transform 700ms var(--ease-reveal);
+  }
+  :root.js :is([data-reveal][data-shown], [data-reveal-group][data-shown] > [data-reveal]) {
+    opacity: 1;
+    transform: none;
+  }
+  [data-reveal-group] > [data-reveal]:nth-child(2) { transition-delay: 80ms; }
+  [data-reveal-group] > [data-reveal]:nth-child(3) { transition-delay: 160ms; }
+  [data-reveal-group] > [data-reveal]:nth-child(4) { transition-delay: 240ms; }
+  [data-reveal-group] > [data-reveal]:nth-child(5) { transition-delay: 320ms; }
+  [data-reveal-group] > [data-reveal]:nth-child(n + 6) { transition-delay: 400ms; }
+
+  /* Parallax (s6.4): the image drifts -6% → 6% as its frame crosses the screen */
+  @supports (animation-timeline: view()) {
+    @media (width >= 1024px) and (prefers-reduced-motion: no-preference) {
+      .parallax {
+        view-timeline: --parallax block;
+      }
+      .parallax__layer {
+        inset-block: -8%;
+        animation: parallax-drift linear both;
+        animation-timeline: --parallax;
+      }
+    }
+  }
+  @keyframes parallax-drift {
+    from {
+      transform: translateY(-6%);
+    }
+    to {
+      transform: translateY(6%);
+    }
+  }
+
+  /* Apply card (s7, s8): the progress bar and card height ease between steps, and
+     each new step slides in from the side it comes from */
+  .form-step,
+  .form-step__progress {
+    transition-property: height, width;
+    transition-duration: 500ms;
+    transition-timing-function: var(--ease-reveal);
+  }
+  .form-step__content[data-direction] {
+    animation: form-step-in 400ms var(--ease-reveal) both;
+  }
+  .form-step__content[data-direction='back'] {
+    --_from: -48px;
+  }
+  @keyframes form-step-in {
+    from {
+      opacity: 0;
+      transform: translateX(var(--_from, 48px));
+    }
+  }
+
+  /* Home hero: the floating cards drift gently (still when reduced motion is set) */
+  .hero-float {
+    animation: hero-float 7s ease-in-out infinite alternate;
+  }
+  .hero-float-slow {
+    animation: hero-float 9s ease-in-out infinite alternate-reverse;
+  }
+  @keyframes hero-float {
+    to {
+      transform: translateY(-8px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-float,
+    .hero-float-slow {
+      animation: none;
+    }
+  }
+
+  /* Toasts rise in over 400 ms and fade down when dismissed (s7) */
+  .toast {
+    animation: toast-in 400ms var(--ease-reveal) both;
+  }
+  /* Success messages are green; errors keep the plum surface */
+  .toast[data-tone='success'] {
+    --_glass-bg: var(--color-success);
+    --_glass-solid: var(--color-success);
+    color: var(--color-paper);
+  }
+  .toast[data-leaving] {
+    animation: toast-out 300ms var(--ease-reveal) both;
+  }
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.96);
+    }
+  }
+  @keyframes toast-out {
+    to {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+
+  /* Journey line (s7): the gold line draws in over 1.4 s once 30% is on screen */
+  :root.js [data-draw-line] {
+    transition: scale 1400ms var(--ease-reveal);
+  }
+  :root.js [data-draw-line='y']:not([data-shown]) { scale: 1 0; }
+  :root.js [data-draw-line='x']:not([data-shown]) { scale: 0 1; }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root.js :is([data-reveal], [data-draw-line]) {
+      opacity: 1 !important;
+      transform: none !important;
+      scale: none !important;
+    }
+  }
+
+  /* The event bottom bar (mobile) must never cover the end of the footer */
+  @media (width < 1024px) {
+    body:has([data-action-bar]) #site-footer {
+      padding-bottom: calc(var(--button-h-lg) + 48px);
+    }
+  }
+
+  /* Logo lockup: the dark-ground version by default, the plum version on light grounds */
+  .logo-for-light {
+    display: none;
+  }
+  :is([data-logo-ground='light'], .site-header[data-tone='light']) .logo-for-dark,
+  :root:has(#main > :first-child[data-header-tone='light']) .site-header[data-tone='auto'] .logo-for-dark {
+    display: none;
+  }
+  :is([data-logo-ground='light'], .site-header[data-tone='light']) .logo-for-light,
+  :root:has(#main > :first-child[data-header-tone='light']) .site-header[data-tone='auto'] .logo-for-light {
+    display: inline;
+  }
+
+  /* ── Media ─────────────────────────────────────────────────────────── */
+
+  /* Image hover: 1.00 → 1.04 inside a fixed frame, 900 ms ease-out (s4 Motion) */
+  .media-zoom img {
+    transition: transform 900ms cubic-bezier(0, 0, 0.2, 1);
+  }
+  :is(a, .group):is(:hover, :focus-visible) .media-zoom img {
+    transform: scale(1.04);
+  }
+
+  /* Mauve-and-plum duotone for atmospheric images behind text (s4 Imagery) */
+  .duotone {
+    position: absolute;
+    inset: 0;
+    background: var(--color-plum);
+    isolation: isolate;
+  }
+  .duotone img {
+    filter: grayscale(1) contrast(1.1);
+    mix-blend-mode: luminosity;
+    opacity: 0.55;
+  }
+  .duotone::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, var(--color-mauve), var(--color-plum) 70%);
+    mix-blend-mode: multiply;
+  }
+
+  /* ── Form fields (s7: 52 px, 16 px corners, plum border on focus) ──── */
+
+  .field {
+    width: 100%;
+    min-height: var(--field-h);
+    padding: 12px 16px;
+    border: 1px solid var(--color-field-border);
+    border-radius: var(--radius-input);
+    background: var(--color-white);
+    color: var(--color-espresso);
+    font-size: var(--text-body);
+    line-height: 1.4;
+    transition:
+      border-color 200ms var(--ease-reveal),
+      box-shadow 200ms var(--ease-reveal);
+  }
+  .field:focus {
+    border-color: var(--color-plum);
+  }
+  .field[aria-invalid='true'] {
+    border-color: var(--color-error);
+  }
+  .field::placeholder {
+    color: color-mix(in srgb, var(--color-espresso) 60%, transparent);
+  }
+  /* On light glass the field is glass too; focus raises the highlight */
+  .field-glass {
+    background: var(--glass-light-surface);
+    -webkit-backdrop-filter: var(--glass-light-filter);
+    backdrop-filter: var(--glass-light-filter);
+    box-shadow: var(--glass-inner-highlight);
+  }
+  .field-glass:focus {
+    background: color-mix(in srgb, var(--color-paper) 85%, transparent);
+  }
+  textarea.field {
+    min-height: calc(var(--field-h) * 3);
+    resize: vertical;
+  }
+  select.field {
+    appearance: none;
+    padding-right: 48px;
+  }
+
+  .checkbox {
+    appearance: none;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    border: 1px solid var(--color-field-border);
+    border-radius: 8px;
+    background: var(--color-white);
+    display: grid;
+    place-content: center;
+    transition: background 200ms var(--ease-reveal);
+  }
+  .checkbox[type='radio'] {
+    border-radius: var(--radius-pill);
+  }
+  .checkbox:checked {
+    background: var(--color-plum);
+    border-color: var(--color-plum);
+  }
+  .checkbox:checked::before {
+    content: '';
+    width: 12px;
+    height: 12px;
+    background: var(--color-paper);
+    clip-path: polygon(14% 52%, 0 66%, 40% 100%, 100% 22%, 86% 8%, 38% 72%);
+  }
+  .checkbox[type='radio']:checked::before {
+    width: 10px;
+    height: 10px;
+    border-radius: var(--radius-pill);
+    clip-path: none;
+  }
+  .checkbox[aria-invalid='true'] {
+    border-color: var(--color-error);
+  }
+
+  /* ── Long-form rich text: solid paper, 680 px, never on glass (s4) ─── */
+
+  .prose {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+  .prose > * + * {
+    margin-top: 24px;
+  }
+  .prose h2 {
+    margin-top: 64px;
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+    letter-spacing: var(--text-h2--letter-spacing);
+    font-weight: var(--text-h2--font-weight);
+    color: var(--color-plum);
+  }
+  .prose h3 {
+    margin-top: 48px;
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    letter-spacing: var(--text-h3--letter-spacing);
+    font-weight: var(--text-h3--font-weight);
+    color: var(--color-plum);
+  }
+  .prose a {
+    color: var(--color-plum);
+    text-decoration: underline;
+    text-decoration-color: var(--color-gold);
+    text-underline-offset: 4px;
+  }
+  .prose a:hover {
+    color: var(--color-mulberry);
+  }
+  .prose :is(ul, ol) {
+    padding-left: 24px;
+  }
+  .prose ul {
+    list-style: disc;
+  }
+  .prose ol {
+    list-style: decimal;
+  }
+  .prose li + li {
+    margin-top: 8px;
+  }
+  .prose li::marker {
+    color: var(--color-mauve);
+  }
+  .prose strong {
+    font-weight: var(--font-weight-medium);
+  }
+}
+
+@keyframes scroll-cue {
+  0% {
+    transform: scaleY(0);
+    opacity: 1;
+  }
+  60% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+}

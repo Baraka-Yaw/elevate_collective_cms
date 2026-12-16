@@ -1,0 +1,155 @@
+# Spec s9: every pull request is checked before the tech lead reviews it.
+# Install (locked), lint, type-check, migrations, Vitest, build, Playwright, Lighthouse.
+# Deploy over SSH is added once the server is chosen (see docs/operations.md).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Throwaway values for the CI database and test keys only. Real secrets never live here.
+  DATABASE_URL: postgresql://postgres:postgres@localhost:5432/elevate_ci
+  PAYLOAD_SECRET: ci-only-not-a-real-secret-0123456789
+  REVALIDATE_SECRET: ci-only-revalidate-secret
+  NEXT_PUBLIC_SITE_URL: http://localhost:3000
+  # Cloudflare's always-pass Turnstile test keys
+  TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+  TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
+  SITE_ENV: development
+  # No email is really sent in CI (no RESEND_API_KEY): messages go to the log
+  EMAIL_FROM: Elevate Collective <ci@example.com>
+  TEAM_NOTIFY_EMAIL: team@example.com
+  NEXT_TELEMETRY_DISABLED: 1
+
+jobs:
+  test:
+    name: Lint, types, tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: elevate_ci
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install (fails if the lockfile is out of date)
+        run: pnpm install --frozen-lockfile
+
+      - name: Audit production dependencies
+        run: pnpm audit --prod --audit-level high
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Type-check
+        run: pnpm typecheck
+
+      - name: Every schema change has a migration
+        run: |
+          pnpm payload migrate:create ci_drift_check --skip-empty < /dev/null
+          if [ -n "$(git status --porcelain src/migrations)" ]; then
+            echo "::error::The Payload schema changed without a migration. Run: pnpm payload migrate:create <name>"
+            git status --porcelain src/migrations
+            exit 1
+          fi
+
+      - name: Migrate and seed a fresh database
+        run: |
+          pnpm payload migrate
+          pnpm seed
+
+      - name: Unit and integration tests (Vitest)
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+      - name: Install Playwright's Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: End-to-end tests (Playwright, against the production build)
+        run: pnpm test:e2e --reporter=line
+        env:
+          CI: 'true'
+
+      - name: Keep the Playwright report when tests fail
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
+  lighthouse:
+    name: Lighthouse (mobile)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: test
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: elevate_ci
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Indexable build, so the SEO score is measured as production will be
+      SITE_ENV: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Migrate, seed and build
+        run: |
+          pnpm payload migrate
+          pnpm seed
+          pnpm build
+      - name: Lighthouse mobile, spec s15 targets (scripts/lighthouse-check.mjs)
+        run: |
+          pnpm start > server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:3000 && break; sleep 1; done
+          pnpm lighthouse
+
+      - name: Keep the Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: lighthouse-reports
+          retention-days: 14

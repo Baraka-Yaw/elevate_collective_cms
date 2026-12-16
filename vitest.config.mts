@@ -8,5 +8,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.ts'],
     include: ['tests/int/**/*.int.spec.ts'],
+    // These tests share one database (site settings, applications), so run files one at a time
+    fileParallelism: false,
   },
 })

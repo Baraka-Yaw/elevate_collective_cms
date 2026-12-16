@@ -1,0 +1,234 @@
+/*
+ * Design tokens — spec section 4.
+ *
+ * Tailwind's default theme is NOT imported (see globals.css), so these are the
+ * only colours, sizes and spacings utilities can use. If something seems to need
+ * a new token, ask the tech lead before adding it (spec section 16, rule 5).
+ */
+
+@theme static {
+  /* ── Colour: the eight brand colours plus derived paper ─────────────── */
+  --color-plum: #4a0e3a;
+  --color-mulberry: #6f1f4b;
+  --color-mauve: #a96a8a; /* decorative only, never text */
+  --color-blush: #d7b6b7;
+  --color-gold: #d4a85c; /* accent only, never text on light grounds */
+  --color-beige: #eadcc6;
+  --color-white: #ffffff;
+  --color-espresso: #2e1a20;
+  --color-paper: #fbf7f2;
+
+  /* Clean layout (Dialflow reference, chosen by the project owner 2026-12-10): one warm
+     grey canvas, lighter card surfaces, and a muted ink for secondary text (5:1+ on canvas) */
+  --color-canvas: #efebe6;
+  --color-canvas-deep: #e7e1da;
+  --color-surface: #f9f7f4;
+  --color-ink-muted: #5f5257;
+
+  /* Values the spec names outside the token table (gold foil in s4, fields in s7).
+     Pending tech-lead approval as tokens. */
+  --color-gold-light: #e9c98a;
+  --color-gold-deep: #b98d45;
+  --color-field-border: #d9c9b3;
+  --color-error: #9b2c2c;
+  /* Success toasts, requested by the brand team 2026-12-09; paper text on it is about 6:1. Not in s4: needs tech-lead approval */
+  --color-success: #1f6f43;
+
+  /* ── Type: Outfit only. Mobile sizes here; desktop sizes switch at lg below ── */
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --default-font-family: var(--font-sans);
+
+  --font-weight-thin: 100;
+  --font-weight-extralight: 200;
+  --font-weight-light: 300;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  --text-display-xl: 46px;
+  --text-display-xl--line-height: 1.04;
+  --text-display-xl--letter-spacing: -0.025em;
+  --text-display-xl--font-weight: 600;
+
+  --text-display-l: 40px;
+  --text-display-l--line-height: 1.06;
+  --text-display-l--letter-spacing: -0.02em;
+  --text-display-l--font-weight: 600;
+
+  --text-h1: 36px;
+  --text-h1--line-height: 1.08;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h1--font-weight: 600;
+
+  --text-h2: 32px;
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.015em;
+  --text-h2--font-weight: 600;
+
+  --text-h3: 21px;
+  --text-h3--line-height: 1.25;
+  --text-h3--letter-spacing: -0.005em;
+  --text-h3--font-weight: 600;
+
+  --text-numeral: 48px;
+  --text-numeral--line-height: 1;
+  --text-numeral--letter-spacing: -0.02em;
+  --text-numeral--font-weight: 600;
+
+  --text-quote: 26px;
+  --text-quote--line-height: 1.25;
+  --text-quote--letter-spacing: -0.01em;
+  --text-quote--font-weight: 600;
+
+  --text-body-l: 18px;
+  --text-body-l--line-height: 1.45;
+  --text-body-l--letter-spacing: 0.01em;
+  --text-body-l--font-weight: 400;
+
+  --text-body: 16px;
+  --text-body--line-height: 1.65;
+  --text-body--letter-spacing: 0;
+  --text-body--font-weight: 400;
+
+  --text-small: 14px;
+  --text-small--line-height: 1.5;
+  --text-small--letter-spacing: 0.01em;
+  --text-small--font-weight: 400;
+
+  --text-eyebrow: 16px;
+  --text-eyebrow--line-height: 1.3;
+  --text-eyebrow--letter-spacing: 0;
+  --text-eyebrow--font-weight: 500;
+
+  --text-button: 15px;
+  --text-button--line-height: 1;
+  --text-button--letter-spacing: 0;
+  --text-button--font-weight: 600;
+
+  /* ── Spacing: the 8 px scale. Class names equal pixels (p-24 = 24px) ──── */
+  --spacing-0: 0px;
+  --spacing-4: 4px;
+  --spacing-8: 8px;
+  --spacing-12: 12px;
+  --spacing-16: 16px;
+  --spacing-24: 24px;
+  --spacing-32: 32px;
+  --spacing-48: 48px;
+  --spacing-64: 64px;
+  --spacing-96: 96px;
+  --spacing-128: 128px;
+  --spacing-160: 160px;
+
+  /* ── Breakpoints: sm (mobile) is the 0 px default ─────────────────────── */
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+
+  /* ── Widths ───────────────────────────────────────────────────────────── */
+  --container-content: 1040px;
+  --container-reading: 680px;
+  --container-manifesto: 900px;
+  --container-header: 1200px;
+  --container-header-compact: 880px;
+
+  /* ── Shape and depth ──────────────────────────────────────────────────── */
+  --radius-glass: 28px;
+  --radius-card: 24px;
+  --radius-input: 16px;
+  --radius-pill: 999px;
+
+  --shadow-glass: 0 8px 32px rgb(46 26 32 / 0.18), 0 1px 2px rgb(46 26 32 / 0.12);
+
+  /* ── Motion ───────────────────────────────────────────────────────────── */
+  --ease-reveal: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-spin: spin 1s linear infinite;
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+@layer base {
+  :root {
+    /* Component dimensions named in the spec (s4, s7) */
+    --header-top: 0px; /* the header is a full-width bar at the top (clean layout) */
+    --header-h: 64px;
+    --header-h-compact: 56px;
+    --button-h-md: 48px;
+    --button-h-lg: 56px;
+    --field-h: 52px;
+    --tap-min: 44px;
+    --split-overlap: 80px; /* SplitFeature text overlaps the image edge (s6.1) */
+    --journey-disc: 96px;
+    --header-clearance: calc(var(--header-top) + var(--header-h) + 32px);
+
+    /* Side margins and section padding: mobile / tablet (md) / desktop (lg) */
+    --gutter-x: 24px;
+    --section-y: 80px;
+    --section-y-compact: 64px;
+
+    /* Glass material — spec s4 "Glass tokens" */
+    --glass-thin-surface: rgb(255 255 255 / 0.08);
+    --glass-thin-filter: blur(16px) saturate(160%);
+    --glass-regular-surface: rgb(255 255 255 / 0.12);
+    --glass-regular-filter: blur(28px) saturate(180%);
+    --glass-thick-surface: rgb(74 14 58 / 0.55);
+    --glass-thick-filter: blur(40px) saturate(180%);
+    --glass-light-surface: rgb(251 247 242 / 0.6);
+    --glass-light-filter: blur(24px) saturate(150%);
+    --glass-border: rgb(255 255 255 / 0.22);
+    --glass-inner-highlight: inset 0 1px 0 rgb(255 255 255 / 0.35);
+    --glass-edge-gold: linear-gradient(
+      90deg,
+      transparent,
+      rgb(212 168 92 / 0.6),
+      transparent
+    );
+    /* Dark glass carries at least a 45% plum tint behind light text (s4 contrast rule) */
+    --glass-dark-tint: rgb(74 14 58 / 0.45);
+    --glass-text-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+    /* Solid fallbacks: plum at 94%, paper at 96% */
+    --glass-solid-dark: rgb(74 14 58 / 0.94);
+    --glass-solid-light: rgb(251 247 242 / 0.96);
+
+    --gold-foil: linear-gradient(
+      135deg,
+      var(--color-gold),
+      var(--color-gold-light),
+      var(--color-gold-deep)
+    );
+  }
+
+  @media (width >= 768px) {
+    :root {
+      --gutter-x: 48px;
+      --section-y: 120px;
+      --section-y-compact: 80px;
+    }
+  }
+
+  @media (width >= 1024px) {
+    :root {
+      --gutter-x: 80px;
+      --section-y: 144px;
+      --journey-disc: 160px;
+      --section-y-compact: 96px;
+
+      --text-display-xl: 80px;
+      --text-display-l: 64px;
+      --text-h1: 56px;
+      --text-h2: 52px;
+      --text-h3: 24px;
+      --text-numeral: 64px;
+      --text-quote: 40px;
+      --text-body-l: 21px;
+      --text-body: 17px;
+      --text-eyebrow: 18px;
+    }
+  }
+}

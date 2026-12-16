@@ -3,3 +3,9 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
   workerd: true
+minimumReleaseAgeExclude:
+  - react-hook-form@7.93.0
+# Security fixes for packages Payload pulls in, until Payload's own releases include them (pnpm audit, spec s9)
+overrides:
+  dompurify: ^3.5.1
+  happy-dom: ^21.0.4
