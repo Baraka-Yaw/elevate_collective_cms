@@ -95,14 +95,14 @@ test('scroll reveals appear once on screen, and the header narrows after 80 px',
 test.describe('reduced motion', () => {
   test.use({ reducedMotion: 'reduce' })
 
-  test('shows every section at once and plays no video', async ({ page }) => {
+  // The hero video still plays by itself (the owner's decision, 2026-12-17); its pause
+  // button is tested with the Promo video in cms.e2e.spec.ts
+  test('shows every section at once', async ({ page }) => {
     await open(page, '/')
     const hidden = await page
       .locator('[data-reveal], [data-draw-line]')
       .evaluateAll((elements) => elements.filter((el) => getComputedStyle(el).opacity !== '1').length)
     expect(hidden).toBe(0)
-    const playing = await page.locator('video').evaluateAll((videos) => videos.filter((v) => !(v as HTMLVideoElement).paused).length)
-    expect(playing).toBe(0)
   })
 })
 

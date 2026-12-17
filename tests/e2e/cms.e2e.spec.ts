@@ -174,6 +174,23 @@ test.describe('CMS dashboard', () => {
       await expect(banner.locator('a button')).toHaveCount(0)
       await expect(banner.locator('a[href="/events"]')).toHaveCount(1)
 
+      // A phone autoplays it too
+      const phone = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage()
+      await phone.goto(BASE)
+      await expect(phone.locator('[data-promo-banner] video')).toHaveCount(1)
+      await expect(phone.locator('[data-promo-banner]').getByRole('button', { name: 'Play video' })).toHaveCount(0)
+
+      // Phones in power-saving mode often report reduced motion: it still plays by itself,
+      // and can be paused
+      const calm = await (await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })).newPage()
+      await calm.goto(BASE)
+      const calmVideo = calm.locator('[data-promo-banner] video')
+      await expect(calmVideo).toHaveCount(1)
+      await expect(calmVideo).toHaveJSProperty('paused', false)
+      await expect(calm.locator('[data-promo-banner]').getByRole('button', { name: 'Play video' })).toHaveCount(0)
+      await calm.locator('[data-promo-banner]').getByRole('button', { name: 'Pause background video' }).click()
+      await expect(calmVideo).toHaveJSProperty('paused', true)
+
       // "Promo banner" shows the image only, even with a video uploaded: never both
       const bannerOnly = await request.post(`${BASE}/api/globals/homePage`, {
         headers: auth,
